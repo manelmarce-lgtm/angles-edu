@@ -83,3 +83,11 @@ que sustituir `src/data` por un backend (por ejemplo Supabase) manteniendo las m
 ## Seguridad y licencia
 
 Cuentas con hash PBKDF2, contraseña mínima de 8, bloqueo tras 5 intentos fallidos, sesión de 7 días y CSP. Es una app **solo de navegador**: léete [SECURITY.md](SECURITY.md) antes de usarla con datos reales. Código y contenidos bajo [MIT](LICENSE) (salvo el logotipo `mmj-logo.png`).
+
+## Publicar en GitHub Pages
+
+1. En el repositorio: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Cada `git push` a `main` ejecuta `.github/workflows/deploy.yml` (typecheck, tests, build) y publica `dist/`.
+3. La web queda en `https://<usuario>.github.io/<repositorio>/`. Funciona porque el router usa `#` y las rutas son relativas (`base: "./"`).
+
+GitHub Pages no admite cabeceras HTTP propias: la CSP de `index.html` sí se aplica, pero `public/_headers` no (ver `SECURITY.md`).
