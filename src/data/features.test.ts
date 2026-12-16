@@ -131,7 +131,7 @@ describe("CSV", () => {
     expect(csv.split("\r\n")).toEqual(['a;b', '"Hola; mundo";"dice ""sí"""', "\'=SUMA(1);", "-5;3"]);
   });
 
-  it("el contenido tiene 5 módulos", () => {
-    expect(MODULES).toHaveLength(5);
+  it("el contenido tiene 12 módulos", () => {
+    expect(MODULES).toHaveLength(12);
   });
 });

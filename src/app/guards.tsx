@@ -7,13 +7,14 @@ import { Splash } from "./pages/Splash";
 import { Forbidden } from "./pages/Forbidden";
 
 /** Solo deja pasar a quien tenga sesión y el rol exigido. */
-export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
+export function RequireRole({ role, children }: { role: Role | readonly Role[]; children: ReactNode }) {
+  const allowed: readonly Role[] = Array.isArray(role) ? role : [role as Role];
   const { status, user } = useAuth();
   const location = useLocation();
 
   if (status === "loading") return <Splash />;
   if (!user) return <Navigate to={PATHS.login} replace state={{ from: location.pathname }} />;
-  if (user.role !== role) return <Forbidden requiredRole={role} user={user} />;
+  if (!allowed.includes(user.role)) return <Forbidden requiredRole={allowed[0]} user={user} />;
   return <>{children}</>;
 }
 

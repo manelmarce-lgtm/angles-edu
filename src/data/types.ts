@@ -1,8 +1,13 @@
-export type Role = "student" | "teacher";
+/** "learner" = autodidacta: usa la plataforma como un estudiante, pero sin profesor ni panel de grupo. */
+export type Role = "student" | "teacher" | "learner";
+
+/** Roles que hacen ejercicios y guardan su propio progreso. */
+export const LEARNING_ROLES: readonly Role[] = ["student", "learner"];
 
 export const ROLE_LABEL: Record<Role, string> = {
   student: "Estudiante",
   teacher: "Profesor",
+  learner: "Autodidacta",
 };
 
 /** Registro completo tal y como se guarda. Nunca sale de la capa de datos. */

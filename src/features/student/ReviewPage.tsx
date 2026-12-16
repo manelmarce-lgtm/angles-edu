@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
+import { tx } from "@/content/i18n";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Check, RefreshCw } from "lucide-react";
 import { PATHS, REVIEW_PATH } from "@/app/paths";
 import { Button } from "@/components/Button";
 import { ModuleMark } from "@/components/ModuleMark";
 import { ProgressRing } from "@/components/ProgressRing";
+import { RichText } from "@/components/RichText";
+import { moduleTitle, t } from "@/i18n";
 import { useToast } from "@/components/Toast";
 import { getLesson } from "@/content";
 import { saveAttempt } from "@/data/progressRepo";
@@ -39,32 +42,30 @@ export function ReviewPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-3xl font-extrabold sm:text-4xl">Repaso de errores</h1>
-      <p className="mt-2 max-w-[60ch] text-muted">
-        Practica otra vez los ejercicios que fallaste. Cuando aciertas uno, deja de estar pendiente.
-      </p>
+      <h1 className="text-3xl font-extrabold sm:text-4xl">{t("student.review.title")}</h1>
+      <p className="mt-2 max-w-[60ch] text-muted">{t("student.review.intro")}</p>
 
       {pending.length === 0 ? (
         <section className="mt-8 rounded-panel border border-line bg-surface p-8 text-center shadow-lift">
           <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-accent text-on-accent">
             <Check className="size-8" aria-hidden="true" />
           </span>
-          <h2 className="mt-5 text-2xl font-bold">No tienes nada pendiente</h2>
+          <h2 className="mt-5 text-2xl font-bold">{t("student.review.emptyTitle")}</h2>
           <p className="mx-auto mt-2 max-w-[44ch] text-muted">
-            Aquí aparecerán los ejercicios que falles en las lecciones para que los repases.
+            {t("student.review.emptyText")}
           </p>
           <Link
             to={`${PATHS.student}/modulos`}
             className="mt-6 inline-flex min-h-12 items-center rounded-control bg-brand px-6 font-semibold text-on-brand transition hover:bg-brand-deep active:scale-[0.98]"
           >
-            Ir a los módulos
+            {t("student.review.toModules")}
           </Link>
         </section>
       ) : (
         <section className="mt-8 rounded-panel border border-line bg-surface p-6 shadow-lift sm:p-8">
           <p className="font-display text-5xl font-extrabold">{pending.length}</p>
-          <p className="mt-1 text-muted">{pending.length === 1 ? "ejercicio pendiente de repaso" : "ejercicios pendientes de repaso"}</p>
-          <ul className="mt-6 divide-y divide-line border-y border-line" aria-label="Pendientes por lección">
+          <p className="mt-1 text-muted">{t("student.review.pendingCount", { n: pending.length })}</p>
+          <ul className="mt-6 divide-y divide-line border-y border-line" aria-label={t("student.review.byLesson")}>
             {Object.values(
               pending.reduce<Record<string, { moduleId: string; lessonId: string; n: number }>>((acc, p) => {
                 const k = `${p.moduleId}/${p.lessonId}`;
@@ -77,8 +78,8 @@ export function ReviewPage() {
                 <li key={`${moduleId}/${lessonId}`} className="flex items-center gap-3 py-3">
                   <ModuleMark moduleId={moduleId} className="size-4" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{ref?.lesson.title}</span>
-                    <span className="text-sm text-muted">{ref?.module.title}</span>
+                    <span className="block truncate font-semibold">{tx(ref?.lesson.title ?? "")}</span>
+                    <span className="text-sm text-muted">{ref ? moduleTitle(ref.module.id) : ""}</span>
                   </span>
                   <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-bold">{n}</span>
                 </li>
@@ -87,7 +88,7 @@ export function ReviewPage() {
           </ul>
           <Button type="button" className="mt-6" onClick={() => setStarted(true)}>
             <RefreshCw className="size-4" aria-hidden="true" />
-            Repasar {Math.min(SESSION_SIZE, pending.length)} ejercicios
+            {t("student.review.start", { n: Math.min(SESSION_SIZE, pending.length) })}
           </Button>
         </section>
       )}
@@ -112,25 +113,25 @@ function Session({ items, totalPending, onDone }: { items: ReviewItem[]; totalPe
     return (
       <div className="mx-auto max-w-3xl">
         <div className="rounded-panel border border-line bg-surface p-6 text-center shadow-lift sm:p-10">
-          <h1 className="text-2xl font-bold">Repaso terminado</h1>
+          <h1 className="text-2xl font-bold">{t("student.review.doneTitle")}</h1>
           <div className="mt-6 flex justify-center">
             <ProgressRing value={Math.round((right / Math.max(1, total)) * 100)} size={150} stroke={14} />
           </div>
           <p className="mt-5 text-lg">
-            Acertaste <strong>{right}</strong> de <strong>{total}</strong>.{" "}
-            {left > 0 ? `Te quedan ${left} pendientes.` : "No te queda nada pendiente."}
+            <RichText text={t("student.review.score", { right, total })} />{" "}
+            {left > 0 ? t("student.review.left", { left }) : t("student.review.noneLeft")}
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             {left > 0 && (
               <Button type="button" onClick={onDone}>
-                Seguir repasando
+                {t("student.review.again")}
               </Button>
             )}
             <Link
               to={PATHS.student}
               className="inline-flex min-h-12 items-center justify-center rounded-control border border-line bg-surface px-6 font-semibold transition hover:border-ink/40 active:scale-[0.98]"
             >
-              Volver al inicio
+              {t("student.review.home")}
             </Link>
           </div>
         </div>
@@ -150,9 +151,9 @@ function Session({ items, totalPending, onDone }: { items: ReviewItem[]; totalPe
           className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-muted transition hover:bg-ink/5 hover:text-ink"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          Salir
+          {t("student.exit")}
         </Link>
-        <ol className="flex flex-1 gap-1.5" aria-label={`Ejercicio ${index + 1} de ${total}`}>
+        <ol className="flex flex-1 gap-1.5" aria-label={t("student.exerciseOf", { n: index + 1, total })}>
           {items.map((it, i) => (
             <li
               key={it.exercise.id}
@@ -166,7 +167,7 @@ function Session({ items, totalPending, onDone }: { items: ReviewItem[]; totalPe
       <section aria-live="polite" className="animate-rise rounded-panel border border-line bg-surface p-5 shadow-lift sm:p-8">
         <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-muted">
           <ModuleMark moduleId={item.moduleId} className="size-3.5" />
-          {ref?.lesson.title} · ejercicio {index + 1} de {total}
+          {t("student.review.itemLabel", { title: tx(ref?.lesson.title ?? ""), n: index + 1, total })}
         </p>
         <ExerciseView
           key={item.exercise.id}

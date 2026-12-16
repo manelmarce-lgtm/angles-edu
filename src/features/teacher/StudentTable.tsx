@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { tx } from "@/content/i18n";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowDown, ArrowUp, ChevronRight, Download, Search } from "lucide-react";
 import { useCurrentUser } from "@/app/AuthContext";
@@ -12,31 +13,40 @@ import { MODULES, getLesson } from "@/content";
 import { INACTIVE_DAYS, type StudentFlag, type StudentSummary } from "@/data/teacherStats";
 import { formatRelative } from "@/lib/format";
 import { ModuleMark } from "@/components/ModuleMark";
+import { getLocale, moduleTitle, t } from "@/i18n";
 
 type SortKey = "name" | "progress" | "score" | "login";
 
-const FLAG_TEXT: Record<StudentFlag, { text: string; tone: string }> = {
-  inactive: { text: `Sin entrar ${INACTIVE_DAYS}+ días`, tone: "bg-accent text-on-accent" },
-  low: { text: "Nota baja", tone: "bg-verb-soft text-danger" },
-  new: { text: "Sin actividad", tone: "bg-brand-soft text-ink" },
-};
+function flagInfo(f: StudentFlag): { text: string; tone: string } {
+  switch (f) {
+    case "inactive":
+      return { text: t("teacher.table.flag.inactive", { days: INACTIVE_DAYS }), tone: "bg-accent text-on-accent" };
+    case "low":
+      return { text: t("teacher.table.flag.low"), tone: "bg-verb-soft text-danger" };
+    case "new":
+      return { text: t("teacher.table.flag.new"), tone: "bg-brand-soft text-ink" };
+  }
+}
 
 export const studentPath = (id: string) => `${PATHS.teacher}/estudiantes/${id}`;
 
 function Flags({ flags }: { flags: StudentFlag[] }) {
   return (
     <>
-      {flags.map((f) => (
-        <span key={f} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${FLAG_TEXT[f].tone}`}>
-          {FLAG_TEXT[f].text}
-        </span>
-      ))}
+      {flags.map((f) => {
+        const info = flagInfo(f);
+        return (
+          <span key={f} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${info.tone}`}>
+            {info.text}
+          </span>
+        );
+      })}
     </>
   );
 }
 
 function WeakChips({ s }: { s: StudentSummary }) {
-  if (s.weak.length === 0) return <span className="text-sm text-muted">{s.flags.includes("new") ? "Aún sin datos" : "Sin fallos"}</span>;
+  if (s.weak.length === 0) return <span className="text-sm text-muted">{s.flags.includes("new") ? t("teacher.table.noDataYet") : t("teacher.table.noMistakes")}</span>;
   return (
     <ul className="flex flex-wrap gap-1.5">
       {s.weak.map((w) => {
@@ -46,10 +56,10 @@ function WeakChips({ s }: { s: StudentSummary }) {
           <li
             key={`${w.moduleId}/${w.lessonId}`}
             className="inline-flex items-center gap-1.5 rounded-lg bg-ink/5 px-2.5 py-1 text-xs font-semibold"
-            title={`${ref.module.title}: ${w.errors} de ${w.total} respuestas incorrectas`}
+            title={t("teacher.table.weakTitle", { module: moduleTitle(ref.module.id), errors: w.errors, total: w.total })}
           >
             <ModuleMark moduleId={w.moduleId} className="size-2.5" />
-            {ref.lesson.title}
+            {tx(ref.lesson.title)}
             <span className="text-muted">{w.errorRate}%</span>
           </li>
         );
@@ -96,9 +106,21 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
   /** Exporta lo que se ve en la tabla (con el filtro y el orden actuales). */
   function exportCsv() {
     const notes = getAllNotes(user);
-    const lessonName = (moduleId: string, lessonId: string) => getLesson(moduleId, lessonId)?.lesson.title ?? lessonId;
+    const lessonName = (moduleId: string, lessonId: string) => tx(getLesson(moduleId, lessonId)?.lesson.title ?? lessonId);
     const csv = toCsv(
-      ["Nombre", "Correo", "Lecciones completadas", "Avance (%)", "Módulos completados", "Nota media", "Racha (días)", "Última conexión", "Alertas", "Temas donde más falla", "Nota del profesor"],
+      [
+        t("teacher.csv.name"),
+        t("teacher.csv.email"),
+        t("teacher.csv.lessons"),
+        t("teacher.csv.percent"),
+        t("teacher.csv.modules"),
+        t("teacher.csv.score"),
+        t("teacher.csv.streak"),
+        t("teacher.csv.lastLogin"),
+        t("teacher.csv.alerts"),
+        t("teacher.csv.weak"),
+        t("teacher.csv.note"),
+      ],
       rows.map((s) => [
         s.student.name,
         s.student.email,
@@ -107,15 +129,15 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
         s.modulesCompleted,
         s.stats.avgScore,
         s.stats.streak,
-        s.student.lastLoginAt ? new Date(s.student.lastLoginAt).toLocaleString("es-ES") : "Nunca",
-        s.flags.map((f) => FLAG_TEXT[f].text).join(", "),
+        s.student.lastLoginAt ? new Date(s.student.lastLoginAt).toLocaleString(getLocale()) : t("teacher.table.never"),
+        s.flags.map((f) => flagInfo(f).text).join(", "),
         s.weak.map((w) => `${lessonName(w.moduleId, w.lessonId)} (${w.errorRate}%)`).join(", "),
         notes[s.student.id]?.text ?? "",
       ]),
     );
     const day = new Date().toISOString().slice(0, 10);
-    downloadFile(`progreso-estudiantes-${day}.csv`, csv);
-    toast(`Exportados ${rows.length} ${rows.length === 1 ? "estudiante" : "estudiantes"} a CSV.`);
+    downloadFile(t("teacher.csv.filename", { day }), csv);
+    toast(t("teacher.table.exported", { n: rows.length }));
   }
 
   function toggle(key: SortKey) {
@@ -140,19 +162,19 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
       <div className="flex flex-col gap-4 p-6 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 id="students-title" className="text-2xl font-bold">
-            Estudiantes
+            {t("teacher.table.title")}
           </h2>
-          <p className="mt-1 text-sm text-muted">Toca un estudiante para ver su evolución por módulo.</p>
+          <p className="mt-1 text-sm text-muted">{t("teacher.table.hint")}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <label className="relative block">
-            <span className="sr-only">Buscar estudiante</span>
+            <span className="sr-only">{t("teacher.table.searchLabel")}</span>
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por nombre"
+              placeholder={t("teacher.table.searchPlaceholder")}
               className="min-h-11 w-full rounded-control border border-line bg-paper pl-10 pr-4 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 sm:w-60"
             />
           </label>
@@ -163,7 +185,7 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
               onChange={(e) => setOnlyAttention(e.target.checked)}
               className="size-5 shrink-0 rounded accent-brand"
             />
-            Solo los que necesitan atención
+            {t("teacher.table.onlyAttention")}
           </label>
           <button
             type="button"
@@ -172,13 +194,13 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
             className="no-print inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-line px-4 text-sm font-semibold transition hover:border-ink/40 hover:bg-brand-wash active:scale-[0.97] disabled:opacity-50"
           >
             <Download className="size-4" aria-hidden="true" />
-            Exportar CSV
+            {t("teacher.table.export")}
           </button>
         </div>
       </div>
 
       {rows.length === 0 ? (
-        <p className="px-6 pb-8 pt-2 text-muted">Ningún estudiante coincide con el filtro. Prueba con otro nombre o quita el filtro.</p>
+        <p className="px-6 pb-8 pt-2 text-muted">{t("teacher.table.empty")}</p>
       ) : (
         <>
           {/* Escritorio y tablet */}
@@ -186,15 +208,15 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
             <table className="w-full text-sm">
               <thead className="border-y border-line bg-paper text-muted">
                 <tr>
-                  <Th k="name">Estudiante</Th>
-                  <Th k="progress">Módulos completados</Th>
-                  <Th k="score">Nota media</Th>
-                  <Th k="login">Última conexión</Th>
+                  <Th k="name">{t("teacher.table.colStudent")}</Th>
+                  <Th k="progress">{t("teacher.table.colModules")}</Th>
+                  <Th k="score">{t("teacher.table.colScore")}</Th>
+                  <Th k="login">{t("teacher.table.colLogin")}</Th>
                   <th scope="col" className="px-4 py-3 text-left font-semibold">
-                    Temas donde más falla
+                    {t("teacher.table.colWeak")}
                   </th>
                   <th scope="col" className="w-10">
-                    <span className="sr-only">Abrir</span>
+                    <span className="sr-only">{t("teacher.table.open")}</span>
                   </th>
                 </tr>
               </thead>
@@ -224,16 +246,16 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
                     </td>
                     <td className="px-4 py-4">
                       <span className="font-display text-lg font-extrabold">{s.modulesCompleted}</span>
-                      <span className="text-muted"> de {MODULES.length}</span>
+                      <span className="text-muted"> {t("teacher.table.modulesOf", { n: MODULES.length })}</span>
                       <span className="block text-xs text-muted">
-                        {s.stats.completedLessons} de {s.stats.totalLessons} lecciones
+                        {t("teacher.table.lessonsOf", { done: s.stats.completedLessons, total: s.stats.totalLessons })}
                       </span>
                     </td>
                     <td className="px-4 py-4">
                       <ScorePill score={s.stats.avgScore} />
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap">
-                      {s.student.lastLoginAt ? formatRelative(s.student.lastLoginAt) : "Nunca"}
+                      {s.student.lastLoginAt ? formatRelative(s.student.lastLoginAt) : t("teacher.table.never")}
                     </td>
                     <td className="max-w-xs px-4 py-4">
                       <WeakChips s={s} />
@@ -257,7 +279,7 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{s.student.name}</p>
                       <p className="text-xs text-muted">
-                        {s.student.lastLoginAt ? `Conexión ${formatRelative(s.student.lastLoginAt)}` : "Nunca se ha conectado"}
+                        {s.student.lastLoginAt ? t("teacher.table.loginRelative", { when: formatRelative(s.student.lastLoginAt) }) : t("teacher.table.neverLoggedIn")}
                       </p>
                     </div>
                     <ScorePill score={s.stats.avgScore} />
@@ -266,7 +288,7 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
                     <strong className="font-display text-lg font-extrabold">{s.modulesCompleted}</strong>
                     <span className="text-muted">
                       {" "}
-                      de {MODULES.length} módulos · {s.stats.completedLessons}/{s.stats.totalLessons} lecciones
+                      {t("teacher.table.mobileProgress", { n: MODULES.length, done: s.stats.completedLessons, total: s.stats.totalLessons })}
                     </span>
                   </p>
                   {s.flags.length > 0 && (
@@ -275,7 +297,7 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
                     </div>
                   )}
                   <div className="mt-3">
-                    <p className="mb-1 text-xs text-muted">Temas donde más falla</p>
+                    <p className="mb-1 text-xs text-muted">{t("teacher.csv.weak")}</p>
                     <WeakChips s={s} />
                   </div>
                 </Link>

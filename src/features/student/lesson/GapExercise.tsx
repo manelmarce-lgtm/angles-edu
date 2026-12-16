@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { tx } from "@/content/i18n";
 import { Button } from "@/components/Button";
+import { t } from "@/i18n";
 import { correctAnswerText, isCorrect } from "@/content/check";
 import type { GapExercise as Gap } from "@/content/types";
 import { Feedback, type ExerciseProps } from "./exerciseParts";
@@ -17,7 +19,7 @@ export function GapExercise({ exercise, onResolve, onNext, isLast }: ExercisePro
     onResolve(ok, value.trim());
   }
 
-  const [before, ...rest] = exercise.prompt.split("____");
+  const [before, ...rest] = tx(exercise.prompt).split("____");
   const inputTone = !resolved
     ? "border-brand bg-brand-wash focus:ring-4 focus:ring-brand/20"
     : correct
@@ -34,7 +36,7 @@ export function GapExercise({ exercise, onResolve, onNext, isLast }: ExercisePro
           value={value}
           readOnly={resolved}
           onChange={(e) => setValue(e.target.value)}
-          aria-label="Tu respuesta"
+          aria-label={t("student.exercise.yourAnswer")}
           autoComplete="off"
           autoCapitalize="off"
           autoCorrect="off"
@@ -43,7 +45,7 @@ export function GapExercise({ exercise, onResolve, onNext, isLast }: ExercisePro
         />
         {rest.join("____")}
       </p>
-      {!resolved && <p className="mt-3 text-sm text-muted">Escribe la respuesta y pulsa Intro.</p>}
+      {!resolved && <p className="mt-3 text-sm text-muted">{t("student.exercise.gapHint")}</p>}
 
       <div className="mt-6">
         {resolved ? (
@@ -56,7 +58,7 @@ export function GapExercise({ exercise, onResolve, onNext, isLast }: ExercisePro
           />
         ) : (
           <Button type="submit" block className="sm:w-auto" disabled={!value.trim()}>
-            Comprobar
+            {t("student.check")}
           </Button>
         )}
       </div>

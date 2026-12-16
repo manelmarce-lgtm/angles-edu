@@ -22,7 +22,7 @@ describe("datos del grupo", () => {
   it("todos los estudiantes ficticios tienen progreso con perfiles distintos", async () => {
     const { list } = await summaries();
     const by = (name: string) => list.find((s) => s.student.name === name)!;
-    expect(by("Aitana Molina").stats.completedLessons).toBe(15);
+    expect(by("Aitana Molina").stats.completedLessons).toBe(21);
     expect(by("Jordi Ferrer").stats.avgScore).toBeGreaterThanOrEqual(85);
     expect(by("Hugo Navarro").stats.completedLessons).toBe(2);
     expect(by("Hugo Navarro").flags).toContain("inactive");
@@ -61,7 +61,7 @@ describe("datos del grupo", () => {
     expect(overview.avgScore).toBeGreaterThan(60);
     expect(overview.avgScore).toBeLessThan(95);
     expect(overview.needAttention).toBeGreaterThanOrEqual(2);
-    expect(overview.moduleAvg).toHaveLength(5);
+    expect(overview.moduleAvg).toHaveLength(12);
     expect(overview.hardTopics.length).toBeGreaterThan(0);
     expect(overview.hardTopics[0].errorRate).toBeGreaterThanOrEqual(overview.hardTopics.at(-1)!.errorRate);
   });

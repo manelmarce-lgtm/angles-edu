@@ -9,7 +9,8 @@ import { Field } from "@/components/Field";
 import { ThemeSelect } from "@/components/ThemeToggle";
 import { useToast } from "@/components/Toast";
 import { getAttempts, getRuns, resetMyProgress } from "@/data/progressRepo";
-import { ROLE_LABEL } from "@/data/types";
+import { LanguageSelect } from "@/components/LanguageSwitch";
+import { roleLabel, t } from "@/i18n";
 import { AuthError, MIN_PASSWORD_LENGTH, changeMyPassword, updateMyName } from "@/features/auth/authService";
 import { downloadFile } from "@/lib/csv";
 import { formatDate } from "@/lib/format";
@@ -25,9 +26,9 @@ export function AccountPage() {
       <header className="flex items-center gap-4">
         <Avatar name={user.name} tone={user.avatarTone} className="size-16 text-xl" />
         <div className="min-w-0">
-          <h1 className="truncate text-3xl font-extrabold sm:text-4xl">Mi cuenta</h1>
+          <h1 className="truncate text-3xl font-extrabold sm:text-4xl">{t("account.title")}</h1>
           <p className="text-muted">
-            {ROLE_LABEL[user.role]} · {user.email} · desde el {formatDate(user.createdAt)}
+            {t("account.subtitle", { role: roleLabel(user.role), email: user.email, date: formatDate(user.createdAt) })}
           </p>
         </div>
       </header>
@@ -36,36 +37,40 @@ export function AccountPage() {
         <NameForm />
         <PasswordForm />
 
-        <Card title="Apariencia" note="Elige cómo quieres ver la plataforma. «Sistema» sigue el ajuste de tu dispositivo.">
+        <Card title={t("account.appearance.title")} note={t("account.appearance.note")}>
           <ThemeSelect />
         </Card>
 
-        {user.role === "student" && (
-          <Card title="Tus datos" note="Todo se guarda solo en este navegador. Puedes llevarte una copia o empezar de cero.">
+        <Card title={t("lang.label")} note={t("account.language.note")}>
+          <LanguageSelect />
+        </Card>
+
+        {user.role !== "teacher" && (
+          <Card title={t("account.data.title")} note={t("account.data.note")}>
             <div className="flex flex-wrap gap-3">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => {
                   const data = { cuenta: { nombre: user.name, correo: user.email }, lecciones: getRuns(user, user.id), respuestas: getAttempts(user, user.id) };
-                  downloadFile("mis-datos-angles.json", JSON.stringify(data, null, 2), "application/json");
-                  toast("Descargaste una copia de tus datos.");
+                  downloadFile("mis-datos-ingles.json", JSON.stringify(data, null, 2), "application/json");
+                  toast(t("account.data.downloaded"));
                 }}
               >
                 <Download className="size-4" aria-hidden="true" />
-                Descargar mis datos
+                {t("account.data.download")}
               </Button>
               <ResetProgress
                 onConfirm={() => {
                   resetMyProgress(user);
-                  toast("Tu progreso se borró. Puedes empezar de nuevo.", "info");
+                  toast(t("account.data.resetDone"), "info");
                 }}
               />
             </div>
           </Card>
         )}
 
-        <Card title="Sesión">
+        <Card title={t("account.session.title")}>
           <Button
             type="button"
             variant="outline"
@@ -75,7 +80,7 @@ export function AccountPage() {
             }}
           >
             <LogOut className="size-4" aria-hidden="true" />
-            Cerrar sesión
+            {t("account.session.logout")}
           </Button>
         </Card>
       </div>
@@ -95,19 +100,19 @@ function NameForm() {
       const updated = updateMyName(user, name);
       setUser(updated);
       setError(undefined);
-      toast("Nombre actualizado.");
+      toast(t("account.profile.saved"));
     } catch (err) {
-      setError(err instanceof AuthError ? err.message : "No se pudo guardar el nombre.");
+      setError(err instanceof AuthError ? err.message : t("account.profile.error"));
     }
   }
   return (
-    <Card title="Perfil" note="Así te ven en la plataforma.">
+    <Card title={t("account.profile.title")} note={t("account.profile.note")}>
       <form onSubmit={submit} noValidate className="grid gap-4 sm:max-w-md">
-        <Field label="Nombre y apellidos" value={name} onChange={(e) => setName(e.target.value)} error={error} autoComplete="name" />
-        <Field label="Correo electrónico" value={user.email} readOnly hint="El correo identifica tu cuenta y no se puede cambiar." />
+        <Field label={t("account.profile.name")} value={name} onChange={(e) => setName(e.target.value)} error={error} autoComplete="name" />
+        <Field label={t("account.profile.email")} value={user.email} readOnly hint={t("account.profile.emailHint")} />
         <div>
           <Button type="submit" disabled={name.trim() === user.name}>
-            Guardar nombre
+            {t("account.profile.save")}
           </Button>
         </div>
       </form>
@@ -130,22 +135,22 @@ function PasswordForm() {
       setCurrent("");
       setNext("");
       setErrors({});
-      toast("Contraseña cambiada.");
+      toast(t("account.password.saved"));
     } catch (err) {
       if (err instanceof AuthError) setErrors({ [err.field === "current" ? "current" : "password"]: err.message });
-      else setErrors({ password: "No se pudo cambiar la contraseña." });
+      else setErrors({ password: t("account.password.error") });
     } finally {
       setBusy(false);
     }
   }
   return (
-    <Card title="Contraseña" note={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`}>
+    <Card title={t("account.password.title")} note={t("account.password.note", { n: MIN_PASSWORD_LENGTH })}>
       <form onSubmit={submit} noValidate className="grid gap-4 sm:max-w-md">
-        <Field label="Contraseña actual" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} error={errors.current} autoComplete="current-password" />
-        <Field label="Nueva contraseña" type="password" value={next} onChange={(e) => setNext(e.target.value)} error={errors.password} autoComplete="new-password" />
+        <Field label={t("account.password.current")} type="password" value={current} onChange={(e) => setCurrent(e.target.value)} error={errors.current} autoComplete="current-password" />
+        <Field label={t("account.password.new")} type="password" value={next} onChange={(e) => setNext(e.target.value)} error={errors.password} autoComplete="new-password" />
         <div>
           <Button type="submit" loading={busy} disabled={!current || !next}>
-            Cambiar contraseña
+            {t("account.password.submit")}
           </Button>
         </div>
       </form>
@@ -169,13 +174,13 @@ function ResetProgress({ onConfirm }: { onConfirm: () => void }) {
     return (
       <Button type="button" variant="outline" onClick={() => setSure(true)}>
         <Trash2 className="size-4" aria-hidden="true" />
-        Borrar mi progreso
+        {t("account.data.reset")}
       </Button>
     );
   }
   return (
     <div role="alert" className="w-full rounded-control border border-danger/40 bg-danger-soft p-4">
-      <p className="font-semibold text-ink">¿Seguro? Se borran todas tus lecciones, notas y logros. No se puede deshacer.</p>
+      <p className="font-semibold text-ink">{t("account.data.confirm")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
@@ -185,10 +190,10 @@ function ResetProgress({ onConfirm }: { onConfirm: () => void }) {
           }}
           className="min-h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-on-danger active:scale-[0.97]"
         >
-          Sí, borrar mi progreso
+          {t("account.data.confirmYes")}
         </button>
         <Button type="button" variant="outline" className="min-h-11" onClick={() => setSure(false)}>
-          Cancelar
+          {t("account.data.cancel")}
         </Button>
       </div>
     </div>

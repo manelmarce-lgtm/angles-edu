@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { Award, Check, Info, X } from "lucide-react";
+import { t as tr } from "@/i18n";
 
 type Tone = "info" | "success" | "achievement";
 interface ToastItem {
@@ -48,7 +49,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                aria-label="Cerrar aviso"
+                aria-label={tr("shell.toast.close")}
                 className="-mr-1 grid size-8 place-items-center rounded-full hover:bg-on-brand/15"
               >
                 <X className="size-4" aria-hidden="true" />

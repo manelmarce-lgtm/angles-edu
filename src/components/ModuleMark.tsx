@@ -1,13 +1,33 @@
 import type { ReactElement } from "react";
 
 /** Forma geométrica propia de cada módulo (así se distinguen en gráficos sin depender del color). */
-export const MODULE_SHAPE: Record<string, "circle" | "square" | "triangle" | "diamond" | "cross"> = {
+type Shape = "circle" | "square" | "triangle" | "diamond" | "cross" | "hexagon" | "down" | "pentagon" | "bar" | "x" | "star" | "ring";
+
+export const MODULE_SHAPE: Record<string, Shape> = {
+  basics: "hexagon",
   tenses: "circle",
+  modals: "bar",
+  conditionals: "down",
   passive: "square",
+  reported: "pentagon",
   phrasal: "triangle",
+  prepositions: "x",
   vocab: "diamond",
+  listening: "star",
   reading: "cross",
+  writing: "ring",
 };
+
+function polygon(cx: number, cy: number, r: number, sides: number, rotation = -Math.PI / 2): string {
+  return Array.from({ length: sides }, (_, i) => {
+    const a = rotation + (i * 2 * Math.PI) / sides;
+    return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
+  }).join(" ");
+}
+
+function crossPath(cx: number, cy: number, r: number): string {
+  return `M${cx - r * 0.35} ${cy - r}h${r * 0.7}v${r * 0.65}h${r * 0.65}v${r * 0.7}h-${r * 0.65}v${r * 0.65}h-${r * 0.7}v-${r * 0.65}h-${r * 0.65}v-${r * 0.7}h${r * 0.65}z`;
+}
 
 /** Dibuja la forma centrada en (cx, cy), para usarla dentro de un gráfico SVG. */
 export function markShape(moduleId: string, cx: number, cy: number, r: number, props: Record<string, unknown> = {}): ReactElement {
@@ -19,12 +39,27 @@ export function markShape(moduleId: string, cx: number, cy: number, r: number, p
     case "diamond":
       return <polygon points={`${cx},${cy - r * 1.15} ${cx + r * 1.15},${cy} ${cx},${cy + r * 1.15} ${cx - r * 1.15},${cy}`} {...props} />;
     case "cross":
+      return <path d={crossPath(cx, cy, r)} {...props} />;
+    case "x":
+      return <path d={crossPath(cx, cy, r)} transform={`rotate(45 ${cx} ${cy})`} {...props} />;
+    case "hexagon":
+      return <polygon points={polygon(cx, cy, r * 1.1, 6, 0)} {...props} />;
+    case "pentagon":
+      return <polygon points={polygon(cx, cy, r * 1.1, 5)} {...props} />;
+    case "down":
+      return <polygon points={`${cx - r},${cy - r * 0.8} ${cx + r},${cy - r * 0.8} ${cx},${cy + r}`} {...props} />;
+    case "bar":
+      return <rect x={cx - r * 1.2} y={cy - r * 0.45} width={r * 2.4} height={r * 0.9} rx={1.5} {...props} />;
+    case "ring":
       return (
         <path
-          d={`M${cx - r * 0.35} ${cy - r}h${r * 0.7}v${r * 0.65}h${r * 0.65}v${r * 0.7}h-${r * 0.65}v${r * 0.65}h-${r * 0.7}v-${r * 0.65}h-${r * 0.65}v-${r * 0.7}h${r * 0.65}z`}
+          fillRule="evenodd"
+          d={`M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0zM${cx - r * 0.45} ${cy}a${r * 0.45} ${r * 0.45} 0 1 1 ${r * 0.9} 0a${r * 0.45} ${r * 0.45} 0 1 1 ${-r * 0.9} 0z`}
           {...props}
         />
       );
+    case "star":
+      return <polygon points={`${cx},${cy - r * 1.25} ${cx + r * 0.4},${cy - r * 0.4} ${cx + r * 1.25},${cy} ${cx + r * 0.4},${cy + r * 0.4} ${cx},${cy + r * 1.25} ${cx - r * 0.4},${cy + r * 0.4} ${cx - r * 1.25},${cy} ${cx - r * 0.4},${cy - r * 0.4}`} {...props} />;
     default:
       return <circle cx={cx} cy={cy} r={r} {...props} />;
   }

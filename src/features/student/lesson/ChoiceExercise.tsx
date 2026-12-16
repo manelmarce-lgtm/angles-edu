@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { tx } from "@/content/i18n";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/Button";
+import { t } from "@/i18n";
 import { correctAnswerText, isCorrect } from "@/content/check";
 import type { ChoiceExercise as Choice } from "@/content/types";
 import { shuffle } from "@/lib/shuffle";
@@ -36,20 +38,20 @@ export function ChoiceExercise({ exercise, onResolve, onNext, isLast }: Exercise
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const hasBlank = exercise.prompt.includes("____");
+  const hasBlank = tx(exercise.prompt).includes("____");
   const tone = !resolved ? "idle" : correct ? "right" : "wrong";
 
   return (
     <div>
       <p className="font-display text-2xl font-bold leading-snug sm:text-3xl">
         <PromptText
-          text={exercise.prompt}
+          text={tx(exercise.prompt)}
           fill={hasBlank && selected !== null ? exercise.options[selected] : null}
           tone={tone}
         />
       </p>
 
-      <div role="radiogroup" aria-label="Opciones" className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div role="radiogroup" aria-label={t("student.exercise.options")} className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {order.map((optionIndex, position) => {
           const isSelected = selected === optionIndex;
           const isAnswer = optionIndex === exercise.answer;
@@ -93,7 +95,7 @@ export function ChoiceExercise({ exercise, onResolve, onNext, isLast }: Exercise
           />
         ) : (
           <Button data-check type="button" block className="sm:w-auto" disabled={selected === null} onClick={check}>
-            Comprobar
+            {t("student.check")}
           </Button>
         )}
       </div>

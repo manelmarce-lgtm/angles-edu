@@ -1,12 +1,32 @@
+import { basics } from "./modules/basics";
+import { conditionals } from "./modules/conditionals";
+import { listening } from "./modules/listening";
+import { modals } from "./modules/modals";
 import { passive } from "./modules/passive";
 import { phrasal } from "./modules/phrasal";
+import { prepositions } from "./modules/prepositions";
 import { reading } from "./modules/reading";
+import { reported } from "./modules/reported";
 import { tenses } from "./modules/tenses";
 import { vocab } from "./modules/vocab";
+import { writing } from "./modules/writing";
 import type { Lesson, Module, ModuleId } from "./types";
 
 /** Orden del temario: es también el orden en que se recomienda estudiar. */
-export const MODULES: Module[] = [tenses, passive, phrasal, vocab, reading];
+export const MODULES: Module[] = [
+  basics,
+  tenses,
+  modals,
+  conditionals,
+  passive,
+  reported,
+  phrasal,
+  prepositions,
+  vocab,
+  listening,
+  reading,
+  writing,
+];
 
 export interface LessonRef {
   module: Module;

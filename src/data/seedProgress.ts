@@ -76,6 +76,10 @@ export const DEMO_STUDENT_PLAN: SeedRun[] = [
 export const GROUP_PLANS: Record<string, SeedRun[]> = {
   // Constante y con buenas notas.
   "jordi.ferrer@angles.demo": [
+    { daysAgo: 23, moduleId: "basics", lessonId: "to-be", correct: 5 },
+    { daysAgo: 23, moduleId: "basics", lessonId: "articles-plurals", correct: 5 },
+    { daysAgo: 5, moduleId: "modals", lessonId: "ability-permission", correct: 4 },
+    { daysAgo: 3, moduleId: "listening", lessonId: "numbers-times", correct: 3 },
     { daysAgo: 22, moduleId: "tenses", lessonId: "present", correct: 5 },
     { daysAgo: 21, moduleId: "tenses", lessonId: "past", correct: 4 },
     { daysAgo: 20, moduleId: "tenses", lessonId: "future", correct: 5 },
@@ -94,6 +98,9 @@ export const GROUP_PLANS: Record<string, SeedRun[]> = {
   ],
   // Notas medias; le cuestan la pasiva y los phrasal verbs separables.
   "lucia.romero@angles.demo": [
+    { daysAgo: 26, moduleId: "basics", lessonId: "to-be", correct: 5 },
+    { daysAgo: 4, moduleId: "modals", lessonId: "obligation-advice", correct: 3 },
+    { daysAgo: 2, moduleId: "listening", lessonId: "dialogues", correct: 4 },
     { daysAgo: 25, moduleId: "tenses", lessonId: "present", correct: 4 },
     { daysAgo: 24, moduleId: "tenses", lessonId: "past", correct: 4 },
     { daysAgo: 21, moduleId: "tenses", lessonId: "future", correct: 3 },
@@ -120,8 +127,14 @@ export const GROUP_PLANS: Record<string, SeedRun[]> = {
     { daysAgo: 6, moduleId: "phrasal", lessonId: "everyday", correct: 4 },
     { daysAgo: 3, moduleId: "phrasal", lessonId: "separable", correct: 2 },
   ],
-  // Ha completado todo el temario y ha repetido lecciones para subir nota.
+  // Ha completado el temario original y ha empezado los módulos nuevos; repite lecciones para subir nota.
   "aitana.molina@angles.demo": [
+    { daysAgo: 19, moduleId: "basics", lessonId: "there-is-are", correct: 5 },
+    { daysAgo: 12, moduleId: "conditionals", lessonId: "zero-first", correct: 5 },
+    { daysAgo: 9, moduleId: "conditionals", lessonId: "second", correct: 4 },
+    { daysAgo: 6, moduleId: "prepositions", lessonId: "connectors", correct: 5 },
+    { daysAgo: 2, moduleId: "listening", lessonId: "announcements", correct: 4 },
+    { daysAgo: 1, moduleId: "reported", lessonId: "statements", correct: 4 },
     { daysAgo: 18, moduleId: "tenses", lessonId: "present", correct: 5 },
     { daysAgo: 17, moduleId: "tenses", lessonId: "past", correct: 5 },
     { daysAgo: 16, moduleId: "tenses", lessonId: "future", correct: 4 },

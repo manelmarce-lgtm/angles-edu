@@ -1,8 +1,11 @@
 import { MODULES, TOTAL_LESSONS } from "@/content";
+import { t } from "@/i18n";
 import { dayKey, scoreOf, type ProgressStats } from "./stats";
 import type { Attempt, LessonRun } from "./types";
 
 export type AchievementIcon = "footprints" | "gauge" | "target" | "flame" | "calendar" | "layers" | "award" | "refresh" | "trophy";
+
+type AchievementId = "first" | "rhythm" | "perfect" | "streak3" | "streak7" | "module" | "honors" | "review" | "all";
 
 export interface Achievement {
   id: string;
@@ -39,23 +42,29 @@ export function computeAchievements(runs: LessonRun[], attempts: Attempt[], stat
   const avgOk = stats.completedLessons >= 5 && (stats.avgScore ?? 0) >= 90 ? 1 : 0;
 
   const make = (
-    id: string,
-    title: string,
-    description: string,
+    id: AchievementId,
     icon: AchievementIcon,
     progress: number,
     target: number,
-  ): Achievement => ({ id, title, description, icon, progress: Math.min(progress, target), target, unlocked: progress >= target });
+  ): Achievement => ({
+    id,
+    title: t(`student.ach.${id}.title`),
+    description: t(`student.ach.${id}.desc`, { total: TOTAL_LESSONS }),
+    icon,
+    progress: Math.min(progress, target),
+    target,
+    unlocked: progress >= target,
+  });
 
   return [
-    make("first", "Primer paso", "Completa tu primera lección.", "footprints", stats.completedLessons, 1),
-    make("rhythm", "Buen ritmo", "Completa 5 lecciones distintas.", "gauge", stats.completedLessons, 5),
-    make("perfect", "Sin fallos", "Saca 100 en una lección.", "target", latestScores.filter((s) => s === 100).length, 1),
-    make("streak3", "Tres días seguidos", "Practica 3 días consecutivos.", "flame", streak, 3),
-    make("streak7", "Semana completa", "Practica 7 días consecutivos.", "calendar", streak, 7),
-    make("module", "Módulo completo", "Termina las 3 lecciones de un módulo.", "layers", modulesDone, 1),
-    make("honors", "Sobresaliente", "Media de 90 o más con al menos 5 lecciones.", "award", avgOk, 1),
-    make("review", "Corregir para aprender", "Acierta 10 ejercicios en el repaso de errores.", "refresh", reviewed, 10),
-    make("all", "Temario completo", `Completa las ${TOTAL_LESSONS} lecciones.`, "trophy", stats.completedLessons, TOTAL_LESSONS),
+    make("first", "footprints", stats.completedLessons, 1),
+    make("rhythm", "gauge", stats.completedLessons, 5),
+    make("perfect", "target", latestScores.filter((s) => s === 100).length, 1),
+    make("streak3", "flame", streak, 3),
+    make("streak7", "calendar", streak, 7),
+    make("module", "layers", modulesDone, 1),
+    make("honors", "award", avgOk, 1),
+    make("review", "refresh", reviewed, 10),
+    make("all", "trophy", stats.completedLessons, TOTAL_LESSONS),
   ];
 }

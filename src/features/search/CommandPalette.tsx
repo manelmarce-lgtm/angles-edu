@@ -1,10 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { tx } from "@/content/i18n";
 import { useNavigate } from "react-router-dom";
 import {
   BookOpen,
+  BookText,
   ChartNoAxesColumn,
   CornerDownLeft,
   House,
+  Languages,
   Library,
   LogOut,
   Moon,
@@ -17,20 +20,30 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/app/AuthContext";
-import { PATHS, REVIEW_PATH, accountFor } from "@/app/paths";
+import { LEARN_IN_APP, PATHS, REVIEW_PATH, accountFor } from "@/app/paths";
 import { MODULES } from "@/content";
 import { listStudents } from "@/data/userRepo";
 import { useTheme } from "@/lib/theme";
+import { LANGS, moduleTitle, setLang, t, useLang } from "@/i18n";
 import { studentPath } from "@/features/teacher/StudentTable";
+
+type Group = "goto" | "lessons" | "students" | "actions";
 
 interface Item {
   id: string;
-  group: string;
+  group: Group;
   label: string;
   hint?: string;
   icon: LucideIcon;
   run: () => void;
 }
+
+const GROUP_LABEL = {
+  goto: "shell.palette.group.goto",
+  lessons: "shell.palette.group.lessons",
+  students: "shell.palette.group.students",
+  actions: "shell.palette.group.actions",
+} as const;
 
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -39,9 +52,9 @@ function score(item: Item, tokens: string[]): number {
   const label = fold(item.label);
   const hay = `${label} ${fold(item.hint ?? "")}`;
   let total = 0;
-  for (const t of tokens) {
-    if (!hay.includes(t)) return -1;
-    total += label.startsWith(t) ? 0 : label.split(/\s+/).some((w) => w.startsWith(t)) ? 1 : 2;
+  for (const tok of tokens) {
+    if (!hay.includes(tok)) return -1;
+    total += label.startsWith(tok) ? 0 : label.split(/\s+/).some((w) => w.startsWith(tok)) ? 1 : 2;
   }
   return total;
 }
@@ -50,6 +63,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const theme = useTheme();
+  const { lang } = useLang();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -60,49 +74,59 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     if (!user) return [];
     const go = (to: string) => () => navigate(to);
     const list: Item[] = [];
-    if (user.role === "student") {
+    if (user.role !== "teacher") {
       list.push(
-        { id: "p-home", group: "Ir a", label: "Inicio", icon: House, run: go(PATHS.student) },
-        { id: "p-mods", group: "Ir a", label: "Módulos", icon: Library, run: go(`${PATHS.student}/modulos`) },
-        { id: "p-review", group: "Ir a", label: "Repaso de errores", hint: "repasar fallos practicar", icon: RefreshCw, run: go(REVIEW_PATH) },
-        { id: "p-prog", group: "Ir a", label: "Mi progreso", hint: "logros notas racha", icon: ChartNoAxesColumn, run: go(`${PATHS.student}/progreso`) },
+        { id: "p-home", group: "goto", label: t("shell.nav.home"), icon: House, run: go(PATHS.student) },
+        { id: "p-learn", group: "goto", label: t("shell.nav.learn"), icon: BookText, run: go(LEARN_IN_APP) },
+        { id: "p-mods", group: "goto", label: t("shell.nav.modules"), icon: Library, run: go(`${PATHS.student}/modulos`) },
+        { id: "p-review", group: "goto", label: t("shell.palette.review"), hint: t("shell.palette.review.hint"), icon: RefreshCw, run: go(REVIEW_PATH) },
+        { id: "p-prog", group: "goto", label: t("shell.nav.progress"), hint: t("shell.palette.progress.hint"), icon: ChartNoAxesColumn, run: go(`${PATHS.student}/progreso`) },
       );
       for (const m of MODULES) {
+        list.push({ id: `t-${m.id}`, group: "lessons", label: t("learn.pageTitle", { module: moduleTitle(m.id) }), icon: BookText, run: go(`${LEARN_IN_APP}/${m.id}`) });
         for (const l of m.lessons) {
           list.push({
             id: `l-${m.id}-${l.id}`,
-            group: "Lecciones",
-            label: l.title,
-            hint: m.title,
+            group: "lessons",
+            label: tx(l.title),
+            hint: moduleTitle(m.id),
             icon: BookOpen,
             run: go(`${PATHS.student}/modulos/${m.id}/${l.id}`),
           });
         }
       }
     } else {
-      list.push({ id: "p-panel", group: "Ir a", label: "Panel del profesor", hint: "alumnos grupo", icon: UsersRound, run: go(PATHS.teacher) });
+      list.push({ id: "p-panel", group: "goto", label: t("shell.palette.panel"), hint: t("shell.palette.panel.hint"), icon: UsersRound, run: go(PATHS.teacher) });
       try {
         for (const s of listStudents(user)) {
-          list.push({ id: `s-${s.id}`, group: "Estudiantes", label: s.name, hint: s.email, icon: UserRound, run: go(studentPath(s.id)) });
+          list.push({ id: `s-${s.id}`, group: "students", label: s.name, hint: s.email, icon: UserRound, run: go(studentPath(s.id)) });
         }
       } catch {
         /* sin permiso: no se listan alumnos */
       }
     }
     list.push(
-      { id: "p-account", group: "Ir a", label: "Mi cuenta", hint: "perfil contraseña ajustes", icon: Settings, run: go(accountFor(user.role)) },
+      { id: "p-account", group: "goto", label: t("shell.palette.account"), hint: t("shell.palette.account.hint"), icon: Settings, run: go(accountFor(user.role)) },
       {
         id: "a-theme",
-        group: "Acciones",
-        label: theme.resolved === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro",
-        hint: "tema apariencia",
+        group: "actions",
+        label: theme.resolved === "dark" ? t("shell.theme.toLight") : t("shell.theme.toDark"),
+        hint: t("shell.palette.theme.hint"),
         icon: theme.resolved === "dark" ? Sun : Moon,
         run: () => theme.set(theme.resolved === "dark" ? "light" : "dark"),
       },
+      ...LANGS.filter((l) => l.id !== lang).map((l) => ({
+        id: `a-lang-${l.id}`,
+        group: "actions" as const,
+        label: t("shell.palette.lang", { lang: l.native }),
+        hint: t("shell.palette.lang.hint"),
+        icon: Languages,
+        run: () => setLang(l.id),
+      })),
       {
         id: "a-logout",
-        group: "Acciones",
-        label: "Cerrar sesión",
+        group: "actions",
+        label: t("shell.logout"),
         icon: LogOut,
         run: () => {
           logout();
@@ -111,11 +135,11 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       },
     );
     return list;
-  }, [user, navigate, theme, logout]);
+  }, [user, navigate, theme, logout, lang]);
 
   const results = useMemo(() => {
     const tokens = fold(query).split(/\s+/).filter(Boolean);
-    if (tokens.length === 0) return items.filter((i) => i.group !== "Lecciones" && i.group !== "Estudiantes").concat(items.filter((i) => i.group === "Estudiantes").slice(0, 4));
+    if (tokens.length === 0) return items.filter((i) => i.group !== "lessons" && i.group !== "students").concat(items.filter((i) => i.group === "students").slice(0, 4));
     return items
       .map((item) => ({ item, s: score(item, tokens) }))
       .filter((r) => r.s >= 0)
@@ -168,7 +192,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Buscador"
+        aria-label={t("shell.palette.dialog")}
         className="relative w-full max-w-xl animate-pop overflow-hidden rounded-panel border border-line bg-surface shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)]"
       >
         <div className="flex items-center gap-3 border-b border-line px-4">
@@ -180,18 +204,18 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             aria-controls={listId}
             aria-activedescendant={results[active] ? `${listId}-${results[active].id}` : undefined}
             aria-autocomplete="list"
-            aria-label="Buscar lecciones, páginas o acciones"
+            aria-label={t("shell.palette.inputLabel")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={user?.role === "teacher" ? "Buscar estudiantes o ir a…" : "Buscar lecciones o ir a…"}
+            placeholder={user?.role === "teacher" ? t("shell.palette.placeholderTeacher") : t("shell.palette.placeholderStudent")}
             className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
           />
           <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-xs font-semibold text-muted sm:block">Esc</kbd>
         </div>
-        <ul id={listId} role="listbox" aria-label="Resultados" className="max-h-[50vh] overflow-y-auto p-2">
-          {results.length === 0 && <li className="px-3 py-8 text-center text-muted">Nada coincide con «{query}». Prueba con otra palabra.</li>}
+        <ul id={listId} role="listbox" aria-label={t("shell.palette.results")} className="max-h-[50vh] overflow-y-auto p-2">
+          {results.length === 0 && <li className="px-3 py-8 text-center text-muted">{t("shell.palette.empty", { query })}</li>}
           {results.map((item, i) => {
-            const header = item.group !== lastGroup ? item.group : null;
+            const header = item.group !== lastGroup ? t(GROUP_LABEL[item.group]) : null;
             lastGroup = item.group;
             const Icon = item.icon;
             return (
@@ -207,7 +231,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 >
                   <Icon className="size-4 shrink-0" aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate font-semibold">{item.label}</span>
-                  {item.hint && item.group !== "Ir a" && item.group !== "Acciones" && (
+                  {item.hint && item.group !== "goto" && item.group !== "actions" && (
                     <span className={`hidden truncate text-sm sm:block ${i === active ? "opacity-70" : "text-muted"}`}>{item.hint}</span>
                   )}
                   {i === active && <CornerDownLeft className="size-4 shrink-0 opacity-70" aria-hidden="true" />}

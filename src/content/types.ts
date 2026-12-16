@@ -1,4 +1,16 @@
-export type ModuleId = "tenses" | "passive" | "phrasal" | "vocab" | "reading";
+export type ModuleId =
+  | "basics"
+  | "tenses"
+  | "modals"
+  | "conditionals"
+  | "passive"
+  | "reported"
+  | "phrasal"
+  | "prepositions"
+  | "vocab"
+  | "listening"
+  | "reading"
+  | "writing";
 
 interface ExerciseBase {
   id: string;
@@ -6,6 +18,11 @@ interface ExerciseBase {
   prompt: string;
   /** Explicación que se muestra tras responder. */
   explain: string;
+  /**
+   * Listening: texto en inglés que se reproduce con la voz del navegador.
+   * Se oculta tras un botón de transcripción para no regalar la respuesta.
+   */
+  audio?: string;
 }
 
 export interface ChoiceExercise extends ExerciseBase {
@@ -31,7 +48,21 @@ export interface OrderExercise extends ExerciseBase {
   answers: string[];
 }
 
-export type Exercise = ChoiceExercise | GapExercise | OrderExercise;
+/**
+ * Escritura libre. No hay una única respuesta correcta: se comprueban requisitos objetivos
+ * (mínimo de palabras y estructuras que deben aparecer) y después se enseña un modelo.
+ */
+export interface WriteExercise extends ExerciseBase {
+  type: "write";
+  /** Mínimo de palabras para darlo por válido. */
+  minWords: number;
+  /** Cada criterio es una expresión regular (sin distinguir mayúsculas). Deben cumplirse todos. */
+  criteria: { label: string; pattern: string }[];
+  /** Texto modelo que se muestra al comprobar. Debe cumplir todos los criterios. */
+  model: string;
+}
+
+export type Exercise = ChoiceExercise | GapExercise | OrderExercise | WriteExercise;
 
 export interface Theory {
   /** Admite **negrita**. */
@@ -57,4 +88,26 @@ export interface Module {
   tagline: string;
   level: string;
   lessons: Lesson[];
+}
+
+/** Un bloque de teoría comprimida de la sección «Aprender». */
+export interface LearnBlock {
+  id: string;
+  title: string;
+  /** Regla en una o dos frases. Admite **negrita**. */
+  rule: string;
+  /** Fórmula o esquema corto, por ejemplo «sujeto + can + verbo». */
+  pattern?: string;
+  examples: { en: string; es: string }[];
+  /** Error típico y su corrección. */
+  mistake?: { wrong: string; right: string; why: string };
+  /** Lección del mismo módulo donde se practica esto. */
+  practice?: string;
+}
+
+export interface LearnModule {
+  moduleId: ModuleId;
+  /** Para qué sirve el módulo, en una frase. */
+  intro: string;
+  blocks: LearnBlock[];
 }

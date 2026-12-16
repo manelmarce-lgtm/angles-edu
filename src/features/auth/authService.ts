@@ -10,13 +10,17 @@ import {
   touchLastLogin,
   writeAllRecords,
 } from "@/data/userRepo";
-import { ROLE_LABEL, toPublicUser, type PublicUser, type Role, type Session } from "@/data/types";
+import { clearFailures, lockedMinutes, recordFailure } from "@/lib/throttle";
+import { t, roleLabel } from "@/i18n";
+import { toPublicUser, type PublicUser, type Role, type Session } from "@/data/types";
 
 const SESSION_KEY = "session";
 const AVATAR_TONES = 8;
-export const MIN_PASSWORD_LENGTH = 6;
+export const MIN_PASSWORD_LENGTH = 8;
+/** La sesión caduca a los 7 días. */
+const SESSION_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
 
-export type AuthErrorCode = "invalid_credentials" | "wrong_role" | "email_taken" | "invalid_input" | "forbidden";
+export type AuthErrorCode = "invalid_credentials" | "wrong_role" | "email_taken" | "invalid_input" | "forbidden" | "locked";
 
 export class AuthError extends Error {
   readonly code: AuthErrorCode;
@@ -36,58 +40,71 @@ function startSession(userId: string): PublicUser {
   touchLastLogin(userId, now);
   writeJSON<Session>(SESSION_KEY, { userId, startedAt: now });
   const record = findRecordById(userId);
-  if (!record) throw new AuthError("invalid_credentials", "No se encontró la cuenta.");
+  if (!record) throw new AuthError("invalid_credentials", t("auth.err.noAccount"));
   return toPublicUser(record);
 }
 
 export async function login(input: { email: string; password: string; role: Role }): Promise<PublicUser> {
   const email = normalizeEmail(input.email);
   if (!EMAIL_PATTERN.test(email)) {
-    throw new AuthError("invalid_input", "Escribe un correo válido, por ejemplo nombre@centro.es.", "email");
+    throw new AuthError("invalid_input", t("auth.err.email"), "email");
   }
   if (!input.password) {
-    throw new AuthError("invalid_input", "Escribe tu contraseña.", "password");
+    throw new AuthError("invalid_input", t("auth.err.passwordRequired"), "password");
   }
+
+  const wait = lockedMinutes(email);
+  if (wait > 0) throw new AuthError("locked", t("auth.err.locked", { min: wait }));
 
   const record = findRecordByEmail(email);
   const hash = record ? await hashPassword(input.password, record.salt) : null;
   if (!record || hash !== record.passwordHash) {
-    throw new AuthError("invalid_credentials", "El correo o la contraseña no coinciden. Revísalos e inténtalo de nuevo.");
+    recordFailure(email);
+    throw new AuthError("invalid_credentials", t("auth.err.credentials"));
   }
-  if (record.role !== input.role) {
+  clearFailures(email);
+  // Quien aprende por su cuenta entra por la misma puerta que un estudiante.
+  const sameDoor = record.role === input.role || (input.role === "student" && record.role === "learner");
+  if (!sameDoor) {
     throw new AuthError(
       "wrong_role",
-      `Esta cuenta es de ${ROLE_LABEL[record.role].toLowerCase()}. Elige «${ROLE_LABEL[record.role]}» arriba para entrar.`,
+      t("auth.err.wrongRole", {
+        role: roleLabel(record.role).toLowerCase(),
+        roleCap: roleLabel(record.role === "learner" ? "student" : record.role),
+      }),
     );
   }
   return startSession(record.id);
 }
 
-/** Solo se pueden crear cuentas de estudiante desde la pantalla pública. */
-export async function register(input: { name: string; email: string; password: string }): Promise<PublicUser> {
+/** Desde la pantalla pública solo se crean cuentas de estudiante o de autodidacta, nunca de profesor. */
+export async function register(input: {
+  name: string;
+  email: string;
+  password: string;
+  /** "learner" = autodidacta (sin profesor). Por defecto, estudiante. */
+  kind?: "student" | "learner";
+}): Promise<PublicUser> {
   const name = input.name.trim().replace(/\s+/g, " ");
   const email = normalizeEmail(input.email);
 
-  if (name.length < 2) throw new AuthError("invalid_input", "Escribe tu nombre (mínimo 2 letras).", "name");
+  if (name.length < 2) throw new AuthError("invalid_input", t("auth.err.nameMin"), "name");
   if (!EMAIL_PATTERN.test(email)) {
-    throw new AuthError("invalid_input", "Escribe un correo válido, por ejemplo nombre@centro.es.", "email");
+    throw new AuthError("invalid_input", t("auth.err.email"), "email");
   }
   if (input.password.length < MIN_PASSWORD_LENGTH) {
-    throw new AuthError(
-      "invalid_input",
-      `La contraseña necesita al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
-      "password",
-    );
+    throw new AuthError("invalid_input", t("auth.err.passwordMin", { n: MIN_PASSWORD_LENGTH }), "password");
   }
   if (findRecordByEmail(email)) {
-    throw new AuthError("email_taken", "Ya existe una cuenta con este correo. Prueba a iniciar sesión.", "email");
+    throw new AuthError("email_taken", t("auth.err.emailTaken"), "email");
   }
 
   const salt = randomSalt();
-  const id = newId("s");
+  const kind = input.kind === "learner" ? "learner" : "student";
+  const id = newId(kind === "learner" ? "l" : "s");
   insertRecord({
     id,
-    role: "student",
+    role: kind,
     name,
     email,
     salt,
@@ -107,6 +124,11 @@ export function quickLogin(role: Role): Promise<PublicUser> {
 export function getSessionUser(): PublicUser | null {
   const session = readJSON<Session>(SESSION_KEY);
   if (!session) return null;
+  const age = Date.now() - Date.parse(session.startedAt);
+  if (!Number.isFinite(age) || age > SESSION_MAX_AGE_MS) {
+    removeKey(SESSION_KEY);
+    return null;
+  }
   const record = findRecordById(session.userId);
   if (!record) {
     removeKey(SESSION_KEY);
@@ -121,29 +143,29 @@ export function logout(): void {
 
 /** Cambia el nombre de la persona con sesión (nunca el de otra). */
 export function updateMyName(actor: PublicUser | null, name: string): PublicUser {
-  if (!actor) throw new AuthError("forbidden", "Inicia sesión para cambiar tus datos.");
+  if (!actor) throw new AuthError("forbidden", t("auth.err.loginToEdit"));
   const clean = name.trim().replace(/\s+/g, " ");
-  if (clean.length < 2) throw new AuthError("invalid_input", "Escribe tu nombre (mínimo 2 letras).", "name");
-  if (clean.length > 60) throw new AuthError("invalid_input", "El nombre es demasiado largo (máximo 60 letras).", "name");
+  if (clean.length < 2) throw new AuthError("invalid_input", t("auth.err.nameMin"), "name");
+  if (clean.length > 60) throw new AuthError("invalid_input", t("auth.err.nameMax"), "name");
   writeAllRecords(readAllRecords().map((u) => (u.id === actor.id ? { ...u, name: clean } : u)));
   const record = findRecordById(actor.id);
-  if (!record) throw new AuthError("forbidden", "No se encontró la cuenta.");
+  if (!record) throw new AuthError("forbidden", t("auth.err.noAccount"));
   return toPublicUser(record);
 }
 
 /** Cambia la contraseña de la persona con sesión, pidiendo la actual. */
 export async function changeMyPassword(actor: PublicUser | null, current: string, next: string): Promise<void> {
-  if (!actor) throw new AuthError("forbidden", "Inicia sesión para cambiar tu contraseña.");
+  if (!actor) throw new AuthError("forbidden", t("auth.err.loginToPassword"));
   const record = findRecordById(actor.id);
-  if (!record) throw new AuthError("forbidden", "No se encontró la cuenta.");
+  if (!record) throw new AuthError("forbidden", t("auth.err.noAccount"));
   if ((await hashPassword(current, record.salt)) !== record.passwordHash) {
-    throw new AuthError("invalid_credentials", "La contraseña actual no es correcta.", "current");
+    throw new AuthError("invalid_credentials", t("auth.err.currentWrong"), "current");
   }
   if (next.length < MIN_PASSWORD_LENGTH) {
-    throw new AuthError("invalid_input", `La nueva contraseña necesita al menos ${MIN_PASSWORD_LENGTH} caracteres.`, "password");
+    throw new AuthError("invalid_input", t("auth.err.newPasswordMin", { n: MIN_PASSWORD_LENGTH }), "password");
   }
   if (next === current) {
-    throw new AuthError("invalid_input", "La nueva contraseña tiene que ser distinta de la actual.", "password");
+    throw new AuthError("invalid_input", t("auth.err.samePassword"), "password");
   }
   const salt = randomSalt();
   const passwordHash = await hashPassword(next, salt);

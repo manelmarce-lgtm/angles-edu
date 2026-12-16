@@ -1,10 +1,12 @@
 import { useMemo } from "react";
 import { Activity, BellRing, Gauge, Printer, UsersRound } from "lucide-react";
 import { useAuth } from "@/app/AuthContext";
+import { TOTAL_LESSONS } from "@/content";
 import { getAllAttempts, getAllRuns } from "@/data/progressRepo";
 import { classOverview, summarizeStudents } from "@/data/teacherStats";
 import { listStudents } from "@/data/userRepo";
 import { firstName } from "@/lib/format";
+import { getLocale, t } from "@/i18n";
 import { ClassCharts } from "./ClassCharts";
 import { StudentTable } from "./StudentTable";
 
@@ -26,30 +28,30 @@ export function TeacherDashboard() {
   const kpis = [
     {
       icon: UsersRound,
-      label: "Estudiantes",
+      label: t("teacher.kpi.students"),
       value: String(overview.students),
-      note: `${overview.activeThisWeek} se conectaron esta semana`,
+      note: t("teacher.kpi.studentsNote", { n: overview.activeThisWeek }),
       tone: "bg-ink text-on-brand",
     },
     {
       icon: Gauge,
-      label: "Avance medio",
+      label: t("teacher.kpi.progress"),
       value: `${overview.avgPercent}%`,
-      note: "de las 15 lecciones",
+      note: t("teacher.kpi.progressNote", { total: TOTAL_LESSONS }),
       tone: "bg-brand-soft text-ink",
     },
     {
       icon: Activity,
-      label: "Nota media del grupo",
+      label: t("teacher.kpi.score"),
       value: overview.avgScore === null ? "—" : `${overview.avgScore}`,
-      note: "sobre 100",
+      note: t("teacher.kpi.scoreNote"),
       tone: "bg-accent text-on-accent",
     },
     {
       icon: BellRing,
-      label: "Necesitan atención",
+      label: t("teacher.kpi.attention"),
       value: String(overview.needAttention),
-      note: "sin entrar o con nota baja",
+      note: t("teacher.kpi.attentionNote"),
       tone: "bg-verb-soft text-danger",
     },
   ];
@@ -58,9 +60,9 @@ export function TeacherDashboard() {
     <div className="animate-rise">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">Panel del profesor</h1>
+          <h1 className="text-3xl font-extrabold sm:text-4xl">{t("teacher.dash.title")}</h1>
           <p className="mt-2 max-w-xl text-muted">
-            Hola, {firstName(user.name)}. Este es el progreso de tu grupo: solo tú puedes ver los datos de todos.
+            {t("teacher.dash.intro", { name: firstName(user.name) })}
           </p>
         </div>
         <button
@@ -69,12 +71,12 @@ export function TeacherDashboard() {
           className="no-print inline-flex min-h-11 items-center gap-2 rounded-control border border-line bg-surface px-4 text-sm font-semibold transition hover:border-ink/40 active:scale-[0.97]"
         >
           <Printer className="size-4" aria-hidden="true" />
-          Imprimir informe
+          {t("teacher.dash.print")}
         </button>
       </div>
-      <p className="mt-2 hidden text-sm print:block">Informe generado el {new Date().toLocaleDateString("es-ES", { dateStyle: "long" })}.</p>
+      <p className="mt-2 hidden text-sm print:block">{t("teacher.dash.printDate", { date: new Date().toLocaleDateString(getLocale(), { dateStyle: "long" }) })}</p>
 
-      <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumen del grupo">
+      <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label={t("teacher.dash.summaryLabel")}>
         {kpis.map(({ icon: Icon, label, value, note, tone }) => (
           <li key={label} className="rounded-panel border border-line bg-surface p-5 shadow-lift">
             <div className="flex items-center gap-3">

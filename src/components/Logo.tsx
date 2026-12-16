@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+
 /** Marca: tres barras que son, a la vez, sujeto, verbo y objeto de una frase. */
 export function LogoMark({ className = "size-9" }: { className?: string }) {
   return (
@@ -14,7 +16,7 @@ export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark />
-      <span className="font-display text-2xl font-extrabold tracking-tight">Anglès</span>
+      <span className="font-display text-2xl font-extrabold tracking-tight">{t("app.name")}</span>
     </span>
   );
 }

@@ -1,5 +1,6 @@
 import { Award, CalendarCheck, Flame, Gauge, Footprints, Layers, RefreshCw, Target, Trophy, type LucideIcon } from "lucide-react";
 import type { Achievement, AchievementIcon } from "@/data/achievements";
+import { t } from "@/i18n";
 
 const ICONS: Record<AchievementIcon, LucideIcon> = {
   footprints: Footprints,
@@ -20,10 +21,10 @@ export function Achievements({ items }: { items: Achievement[] }) {
     <section aria-labelledby="ach-title" className="rounded-panel border border-line bg-surface p-6 shadow-lift">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="ach-title" className="text-xl font-bold">
-          Logros
+          {t("student.ach.title")}
         </h2>
         <p className="text-sm font-semibold text-muted">
-          {done} de {items.length} conseguidos
+          {t("student.ach.count", { done, total: items.length })}
         </p>
       </div>
       <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -42,7 +43,7 @@ export function Achievements({ items }: { items: Achievement[] }) {
               <div className="min-w-0">
                 <p className="font-semibold leading-snug">
                   {a.title}
-                  <span className="sr-only">{a.unlocked ? " (conseguido)" : " (pendiente)"}</span>
+                  <span className="sr-only">{a.unlocked ? t("student.ach.srDone") : t("student.ach.srPending")}</span>
                 </p>
                 <p className="mt-0.5 text-sm text-muted">{a.description}</p>
                 {!a.unlocked && a.target > 1 && (

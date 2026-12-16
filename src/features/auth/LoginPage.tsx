@@ -1,30 +1,31 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeftRight, Eye, EyeOff, GraduationCap, RotateCcw, TriangleAlert, UsersRound } from "lucide-react";
+import { ArrowLeftRight, Eye, EyeOff, GraduationCap, RotateCcw, Sprout, TriangleAlert, UsersRound } from "lucide-react";
 import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { PATHS } from "@/app/paths";
 import { useAuth } from "@/app/AuthContext";
+import { ALL_LESSONS, MODULES } from "@/content";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/data/seed";
-import { clearAll, isStoragePersistent } from "@/data/storage";
-import { ROLE_LABEL, type Role } from "@/data/types";
+import { clearAll, isStoragePersistent, readJSON, writeJSON } from "@/data/storage";
+import type { Role } from "@/data/types";
+import { roleLabel, t, type MessageKey } from "@/i18n";
 import { MIN_PASSWORD_LENGTH, AuthError } from "./authService";
-import { SentenceFlip } from "./SentenceFlip";
+import { CorrectionDemo } from "./CorrectionDemo";
 
-const ROLE_OPTIONS: { role: Role; icon: typeof GraduationCap; hint: string; checked: string }[] = [
-  {
-    role: "student",
-    icon: GraduationCap,
-    hint: "Haz ejercicios y sigue tu progreso",
-    checked: "peer-checked:border-brand peer-checked:bg-brand-wash",
-  },
-  {
-    role: "teacher",
-    icon: UsersRound,
-    hint: "Consulta el avance de tu grupo",
-    checked: "peer-checked:border-ink peer-checked:bg-ink/[0.04]",
-  },
+const ROLE_OPTIONS: { role: Role; icon: typeof GraduationCap; hint: MessageKey }[] = [
+  { role: "student", icon: GraduationCap, hint: "auth.role.student.hint" },
+  { role: "teacher", icon: UsersRound, hint: "auth.role.teacher.hint" },
+];
+
+const TOTAL_EXERCISES = ALL_LESSONS.reduce((n, r) => n + r.lesson.exercises.length, 0);
+
+const KIND_OPTIONS: { role: "student" | "learner"; icon: typeof GraduationCap; label: MessageKey; hint: MessageKey }[] = [
+  { role: "student", icon: GraduationCap, label: "auth.kind.student", hint: "auth.kind.student.hint" },
+  { role: "learner", icon: Sprout, label: "auth.kind.learner", hint: "auth.kind.learner.hint" },
 ];
 
 type Busy = "form" | Role | null;
@@ -34,6 +35,7 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
   const isRegister = mode === "register";
 
   const [role, setRole] = useState<Role>("student");
+  const [kind, setKind] = useState<"student" | "learner">("student");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -58,71 +60,88 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
       await action();
       // La redirección la hace <PublicOnly> en cuanto hay sesión.
     } catch (e) {
-      setError(e instanceof Error ? e : new Error("No se pudo completar la acción. Inténtalo de nuevo."));
+      setError(e instanceof Error ? e : new Error(t("auth.unexpected")));
       setBusy(null);
     }
   }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    void run("form", () =>
-      isRegister ? register({ name, email, password }) : login({ email, password, role }),
-    );
+    void run("form", () => (isRegister ? register({ name, email, password, kind }) : login({ email, password, role })));
   }
 
   const otherRole: Role = role === "student" ? "teacher" : "student";
   const loading = busy !== null;
+  const link = "font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:bg-accent/40";
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-paper lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
       {/* Panel de marca */}
       <aside
-        className="on-brand flex flex-col bg-night px-6 py-6 text-white sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:px-14 lg:py-12"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(to bottom, transparent 0, transparent 47px, rgb(255 255 255 / 0.06) 47px, rgb(255 255 255 / 0.06) 48px)",
-        }}
+        className="on-accent relative flex flex-col overflow-hidden bg-accent px-5 py-4 text-on-accent sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:px-14 lg:py-10"
+        style={{ backgroundImage: "radial-gradient(rgb(20 20 20 / 0.14) 1.2px, transparent 1.4px)", backgroundSize: "22px 22px" }}
       >
-        <Link to="/" aria-label="Anglès, volver al inicio" className="inline-flex w-fit rounded-lg">
-          <Logo className="text-white" />
-        </Link>
+        <span aria-hidden="true" className="pointer-events-none absolute -right-28 -top-28 size-80 rounded-full border-[36px] border-[#141414]/10" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 hidden size-96 rounded-full bg-[#141414]/[0.06] lg:block" />
 
-        <div className="mt-8 lg:my-auto lg:max-w-xl">
-          <h1 className="hidden text-5xl font-extrabold leading-[1.02] lg:block xl:text-6xl">
-            Practica inglés y recibe corrección al instante.
-          </h1>
-          <p className="mt-5 hidden max-w-md text-lg text-white/90 lg:block">
-            Gramática, vocabulario y lectura con ejercicios que te explican por qué una respuesta está bien o mal.
-          </p>
-          <div className="lg:mt-12">
-            <SentenceFlip />
+        <div className="relative flex items-center justify-between gap-3">
+          <Link to="/" aria-label={t("auth.back", { app: t("app.name") })} className="inline-flex min-h-11 w-fit items-center rounded-lg">
+            <Logo />
+          </Link>
+          <div className="flex items-center gap-1.5 lg:hidden">
+            <LanguageSwitch className="border-[#141414]/25 bg-white/40" />
+            <ThemeToggle className="!text-[#141414] hover:!bg-[#141414]/10" />
           </div>
         </div>
+
+        <h1 className="sr-only lg:hidden">{t("auth.hero.title")}</h1>
+
+        <div className="relative hidden lg:my-auto lg:block lg:py-8">
+          <h1 className="max-w-[13ch] text-[clamp(2.8rem,4.9vw,5.4rem)] font-extrabold leading-[1] tracking-tight">
+            {t("auth.hero.title")}
+          </h1>
+          <p className="mt-6 max-w-[44ch] text-lg font-medium leading-snug">{t("auth.hero.text")}</p>
+          <CorrectionDemo className="mt-9 max-w-xl" />
+        </div>
+
+        <dl className="relative hidden gap-x-10 border-t-2 border-[#141414] pt-5 lg:[@media(min-height:820px)]:flex">
+          {[
+            [MODULES.length, "auth.stat.modules"],
+            [ALL_LESSONS.length, "auth.stat.lessons"],
+            [TOTAL_EXERCISES, "auth.stat.exercises"],
+          ].map(([value, label]) => (
+            <div key={label as string}>
+              <dd className="font-display text-4xl font-extrabold leading-none">{value}</dd>
+              <dt className="mt-1 text-sm font-semibold">{t(label as MessageKey)}</dt>
+            </div>
+          ))}
+        </dl>
       </aside>
 
       {/* Formulario */}
-      <main className="flex flex-col items-center justify-center px-4 py-10 sm:px-8 lg:py-12">
-        <div className="w-full max-w-md">
+      <main className="flex flex-col px-4 pb-10 pt-8 sm:px-8 lg:min-h-dvh lg:pb-8 lg:pt-6">
+        <div className="hidden items-center justify-end gap-1.5 lg:flex">
+          <LanguageSwitch />
+          <ThemeToggle />
+        </div>
+
+        <div className="mx-auto flex w-full max-w-lg flex-1 xl:max-w-xl flex-col justify-center lg:py-6">
           {!isStoragePersistent() && (
             <p role="status" className="mb-6 flex gap-2.5 rounded-control bg-accent-soft p-3.5 text-sm text-ink">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              Tu navegador no permite guardar datos. Puedes usar la app, pero tu progreso se perderá al cerrar o recargar.
+              {t("auth.noStorage")}
             </p>
           )}
 
-          <h2 className="text-3xl font-extrabold sm:text-4xl">
-            {isRegister ? "Crea tu cuenta de estudiante" : "Inicia sesión"}
-          </h2>
-          <p className="mt-2 text-muted">
-            {isRegister ? "Empieza a practicar en menos de un minuto." : "Elige tu perfil y entra con tu correo."}
-          </p>
+          <h2 className="text-5xl font-extrabold sm:text-6xl">{isRegister ? t("auth.register.title") : t("auth.login.title")}</h2>
+          <p className="mt-3 text-lg text-muted">{isRegister ? t("auth.register.sub") : t("auth.login.sub")}</p>
 
-          <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-7 space-y-5">
+          <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-9 space-y-6">
             {!isRegister && (
               <fieldset>
-                <legend className="mb-2 text-sm font-semibold">Entro como</legend>
+                <legend className="mb-2 text-base font-semibold">{t("auth.role.legend")}</legend>
                 <div className="grid grid-cols-2 gap-3">
-                  {ROLE_OPTIONS.map(({ role: value, icon: Icon, hint, checked }) => (
+                  {ROLE_OPTIONS.map(({ role: value, icon: Icon, hint }) => (
                     <label key={value} className="cursor-pointer">
                       <input
                         type="radio"
@@ -135,12 +154,35 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
                         }}
                         className="peer sr-only"
                       />
-                      <span
-                        className={`flex h-full flex-col gap-1.5 rounded-control border-2 border-line bg-surface p-4 transition hover:border-ink/30 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-brand ${checked}`}
-                      >
+                      <span className="flex h-full flex-col gap-1.5 rounded-control border-2 border-line bg-surface p-4 transition hover:border-ink/40 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-on-brand peer-checked:[&_.hint]:text-on-brand/80 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-ink">
                         <Icon className="size-6" aria-hidden="true" />
-                        <span className="font-display text-lg font-bold leading-tight">{ROLE_LABEL[value]}</span>
-                        <span className="text-xs leading-snug text-muted">{hint}</span>
+                        <span className="font-display text-xl font-bold leading-tight">{roleLabel(value)}</span>
+                        <span className="hint text-sm leading-snug text-muted">{t(hint)}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            {isRegister && (
+              <fieldset>
+                <legend className="mb-2 text-base font-semibold">{t("auth.kind.legend")}</legend>
+                <div className="grid grid-cols-2 gap-3">
+                  {KIND_OPTIONS.map(({ role: value, icon: Icon, label, hint }) => (
+                    <label key={value} className="cursor-pointer">
+                      <input
+                        type="radio"
+                        name="kind"
+                        value={value}
+                        checked={kind === value}
+                        onChange={() => setKind(value)}
+                        className="peer sr-only"
+                      />
+                      <span className="flex h-full flex-col gap-1.5 rounded-control border-2 border-line bg-surface p-4 transition hover:border-ink/40 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-on-brand peer-checked:[&_.hint]:text-on-brand/80 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-ink">
+                        <Icon className="size-6" aria-hidden="true" />
+                        <span className="font-display text-xl font-bold leading-tight">{t(label)}</span>
+                        <span className="hint text-sm leading-snug text-muted">{t(hint)}</span>
                       </span>
                     </label>
                   ))}
@@ -150,7 +192,7 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
 
             {isRegister && (
               <Field
-                label="Nombre y apellidos"
+                label={t("auth.field.name")}
                 name="name"
                 autoComplete="name"
                 value={name}
@@ -159,7 +201,7 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
               />
             )}
             <Field
-              label="Correo electrónico"
+              label={t("auth.field.email")}
               name="email"
               type="email"
               inputMode="email"
@@ -169,19 +211,19 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
               error={fieldError("email")}
             />
             <Field
-              label="Contraseña"
+              label={t("auth.field.password")}
               name="password"
               type={showPassword ? "text" : "password"}
               autoComplete={isRegister ? "new-password" : "current-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               error={fieldError("password")}
-              hint={isRegister ? `Mínimo ${MIN_PASSWORD_LENGTH} caracteres.` : undefined}
+              hint={isRegister ? t("auth.field.passwordHint", { n: MIN_PASSWORD_LENGTH }) : undefined}
               trailing={
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  aria-label={showPassword ? t("auth.password.hide") : t("auth.password.show")}
                   aria-pressed={showPassword}
                   className="grid size-10 place-items-center rounded-lg text-muted transition hover:bg-ink/5 hover:text-ink"
                 >
@@ -191,11 +233,7 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
             />
 
             {formError && (
-              <div
-                key={formError}
-                role="alert"
-                className="animate-shake rounded-control bg-danger-soft p-3.5 text-sm font-medium text-danger"
-              >
+              <div key={formError} role="alert" className="animate-shake rounded-control bg-danger-soft p-3.5 text-sm font-medium text-danger">
                 <p>{formError}</p>
                 {authError?.code === "wrong_role" && (
                   <button
@@ -204,10 +242,10 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
                       setRole(otherRole);
                       setError(null);
                     }}
-                    className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-3 font-semibold text-ink shadow-sm transition hover:bg-brand-wash"
+                    className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-3 font-semibold text-[#141414] shadow-sm transition hover:bg-accent"
                   >
                     <ArrowLeftRight className="size-4" aria-hidden="true" />
-                    Cambiar a {ROLE_LABEL[otherRole]}
+                    {t("auth.switchTo", { role: roleLabel(otherRole) })}
                   </button>
                 )}
               </div>
@@ -216,78 +254,79 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
             <Button
               type="submit"
               block
-              variant={!isRegister && role === "teacher" ? "ink" : "brand"}
+              variant={!isRegister && role === "teacher" ? "ink" : "accent"}
               loading={busy === "form"}
               disabled={loading}
+              className="min-h-16 text-lg"
             >
-              {isRegister ? "Crear cuenta" : `Entrar como ${ROLE_LABEL[role].toLowerCase()}`}
+              {isRegister ? t("auth.submit.register") : t("auth.submit.login", { role: roleLabel(role).toLowerCase() })}
             </Button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-muted">
+          <p className="mt-6 text-center text-base text-muted">
             {isRegister ? (
               <>
-                ¿Ya tienes cuenta?{" "}
-                <Link to={PATHS.login} className="font-semibold text-brand-deep underline underline-offset-4">
-                  Inicia sesión
+                {t("auth.haveAccount")}{" "}
+                <Link to={PATHS.login} className={link}>
+                  {t("auth.signInLink")}
                 </Link>
               </>
             ) : role === "student" ? (
               <>
-                ¿Primera vez?{" "}
-                <Link to={PATHS.register} className="font-semibold text-brand-deep underline underline-offset-4">
-                  Crea tu cuenta de estudiante
+                {t("auth.firstTime")}{" "}
+                <Link to={PATHS.register} className={link}>
+                  {t("auth.createLink")}
                 </Link>
               </>
             ) : (
-              "Las cuentas de profesor no se pueden crear desde esta pantalla."
+              t("auth.teacherNoSignup")
             )}
           </p>
 
           {/* Acceso rápido */}
-          <section aria-labelledby="quick-title" className="mt-8 rounded-panel border border-dashed border-ink/25 bg-surface/60 p-4 sm:p-5">
-            <h3 id="quick-title" className="font-display text-lg font-bold">
-              Acceso rápido de prueba
+          <section aria-labelledby="quick-title" className="mt-8 rounded-panel border-2 border-ink bg-surface p-5 sm:p-6">
+            <h3 id="quick-title" className="font-display text-2xl font-bold">
+              {t("auth.quick.title")}
             </h3>
-            <p className="mt-1 text-sm text-muted">Entra con 1 clic en una cuenta de demostración.</p>
+            <p className="mt-1 text-base text-muted">{t("auth.quick.text")}</p>
             <div className="mt-4 grid gap-3">
-              {(["teacher", "student"] as const).map((r) => (
+              {(["teacher", "student", "learner"] as const).map((r) => (
                 <Button
                   key={r}
                   type="button"
-                  variant="outline"
+                  variant={r === "teacher" ? "ink" : r === "student" ? "accent" : "outline"}
                   loading={busy === r}
                   disabled={loading}
                   onClick={() => void run(r, () => quickLogin(r))}
-                  className="justify-between px-4 text-left"
+                  className="min-h-14 justify-between px-5 text-left text-base"
                 >
                   <span className="flex items-center gap-2.5">
-                    {r === "teacher" ? (
-                      <UsersRound className="size-4" aria-hidden="true" />
-                    ) : (
-                      <GraduationCap className="size-4" aria-hidden="true" />
-                    )}
-                    Entrar como {ROLE_LABEL[r].toLowerCase()}
+                    {r === "teacher" ? <UsersRound className="size-4" aria-hidden="true" /> : r === "student" ? <GraduationCap className="size-4" aria-hidden="true" /> : <Sprout className="size-4" aria-hidden="true" />}
+                    {t("auth.quick.enterAs", { role: roleLabel(r).toLowerCase() })}
                   </span>
-                  <span className="text-sm font-normal text-muted">{DEMO_ACCOUNTS[r].name}</span>
+                  <span className="text-sm font-normal opacity-80">{DEMO_ACCOUNTS[r].name}</span>
                 </Button>
               ))}
             </div>
             <details className="mt-4 text-sm">
-              <summary className="inline-block rounded-md font-semibold text-brand-deep underline underline-offset-4">
-                Ver credenciales de prueba
+              <summary className="inline-flex min-h-11 items-center rounded-md font-semibold underline decoration-accent decoration-2 underline-offset-4">
+                {t("auth.creds.summary")}
               </summary>
               <dl className="mt-3 space-y-1.5 rounded-control bg-paper p-3 font-mono text-[13px]">
                 <div>
-                  <dt className="inline text-muted">Profesor: </dt>
+                  <dt className="inline text-muted">{t("auth.creds.teacher")}</dt>
                   <dd className="inline">{DEMO_ACCOUNTS.teacher.email}</dd>
                 </div>
                 <div>
-                  <dt className="inline text-muted">Estudiante: </dt>
+                  <dt className="inline text-muted">{t("auth.creds.student")}</dt>
                   <dd className="inline">{DEMO_ACCOUNTS.student.email}</dd>
                 </div>
                 <div>
-                  <dt className="inline text-muted">Contraseña: </dt>
+                  <dt className="inline text-muted">{t("auth.creds.learner")}</dt>
+                  <dd className="inline">{DEMO_ACCOUNTS.learner.email}</dd>
+                </div>
+                <div>
+                  <dt className="inline text-muted">{t("auth.creds.password")}</dt>
                   <dd className="inline">{DEMO_PASSWORD}</dd>
                 </div>
               </dl>
@@ -299,7 +338,7 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
             <span className="rounded-md bg-white px-1.5 py-1">
               <img src="./mmj-logo.png" alt="" width="48" height="27" className="h-auto w-12" />
             </span>
-            Creado por Manel Marce Jimenez
+            {t("auth.creator")}
           </p>
         </div>
       </main>
@@ -318,28 +357,31 @@ function ResetDemo() {
         className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-md font-semibold text-muted underline underline-offset-4 hover:text-ink"
       >
         <RotateCcw className="size-4" aria-hidden="true" />
-        Restablecer datos de demostración
+        {t("auth.reset.button")}
       </button>
     );
   }
   return (
     <div role="alert" className="mt-3 rounded-control border border-danger/30 bg-danger-soft p-3">
-      <p className="text-sm text-ink">
-        Se borrarán las cuentas nuevas y todo el progreso de este navegador. Volverás a los datos de ejemplo.
-      </p>
+      <p className="text-sm text-ink">{t("auth.reset.warning")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => {
+            // El idioma y el tema son preferencias de la persona, no datos de demostración.
+            const lang = readJSON<string>("lang");
+            const theme = readJSON<string>("theme");
             clearAll();
+            if (lang) writeJSON("lang", lang);
+            if (theme) writeJSON("theme", theme);
             window.location.reload();
           }}
           className="min-h-10 rounded-lg bg-danger px-4 text-sm font-semibold text-on-danger active:scale-[0.97]"
         >
-          Sí, restablecer
+          {t("auth.reset.confirm")}
         </button>
         <button type="button" onClick={() => setSure(false)} className="min-h-10 rounded-lg border border-line bg-surface px-4 text-sm font-semibold">
-          Cancelar
+          {t("auth.reset.cancel")}
         </button>
       </div>
     </div>

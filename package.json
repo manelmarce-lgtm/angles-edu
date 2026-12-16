@@ -1,7 +1,7 @@
 {
-  "name": "angles-edu",
+  "name": "english-learning-app-template",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -32,5 +32,8 @@
     "typescript": "~5.9.3",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
-  }
+  },
+  "license": "MIT",
+  "description": "English Learning App Template: interactive English learning platform (React + TypeScript) with student, self-learner and teacher roles.",
+  "author": "Manel Marce Jimenez"
 }

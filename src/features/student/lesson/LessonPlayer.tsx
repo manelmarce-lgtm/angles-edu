@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tx } from "@/content/i18n";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Lightbulb, RotateCcw } from "lucide-react";
 import { useAuth } from "@/app/AuthContext";
@@ -15,6 +16,7 @@ import type { Exercise } from "@/content/types";
 import { getRuns, saveAttempt, saveRun } from "@/data/progressRepo";
 import { scoreOf } from "@/data/stats";
 import type { PublicUser } from "@/data/types";
+import { moduleTitle, t } from "@/i18n";
 import { ContentNotFound } from "../ContentNotFound";
 import { achievementsFor, announceNewAchievements } from "../achievementToasts";
 import { MODULE_THEME } from "../moduleTheme";
@@ -88,10 +90,10 @@ function Player({ user, lessonRef, onRetry }: { user: PublicUser; lessonRef: Les
           className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-muted transition hover:bg-ink/5 hover:text-ink"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          Salir
+          {t("student.exit")}
         </Link>
         {phase !== "theory" && (
-          <ol className="flex flex-1 gap-1.5" aria-label={`Ejercicio ${Math.min(index + 1, total)} de ${total}`}>
+          <ol className="flex flex-1 gap-1.5" aria-label={t("student.exerciseOf", { n: Math.min(index + 1, total), total })}>
             {lesson.exercises.map((e, i) => {
               const done = answers[i];
               const tone = done ? (done.correct ? "bg-accent ring-1 ring-ink/20" : "bg-danger") : phase === "exercises" && i === index ? "bg-brand" : "bg-ink/10";
@@ -105,9 +107,8 @@ function Player({ user, lessonRef, onRetry }: { user: PublicUser; lessonRef: Les
 
       {phase === "exercises" && (
         <section aria-live="polite" className="animate-rise rounded-panel border border-line bg-surface p-5 shadow-lift sm:p-8">
-          <p className="mb-5 text-sm font-semibold text-muted">
-            Ejercicio {index + 1} de {total}
-          </p>
+          <h1 className="sr-only">{tx(lesson.title)}</h1>
+          <p className="mb-5 text-sm font-semibold text-muted">{t("student.exerciseOf", { n: index + 1, total })}</p>
           <ExerciseView
             key={lesson.exercises[index].id}
             exercise={lesson.exercises[index]}
@@ -128,17 +129,15 @@ function Theory({ lessonRef, onStart, themeSoft }: { lessonRef: LessonRef; onSta
   const { theory } = lesson;
   return (
     <article className="animate-rise">
-      <p className="text-sm font-semibold text-muted">{module.title}</p>
-      <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{lesson.title}</h1>
-      <p className="mt-2 text-muted">
-        {lesson.minutes} min · {lesson.exercises.length} ejercicios
-      </p>
+      <p className="text-sm font-semibold text-muted">{moduleTitle(module.id)}</p>
+      <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{tx(lesson.title)}</h1>
+      <p className="mt-2 text-muted">{t("student.lessonMeta", { minutes: lesson.minutes, n: lesson.exercises.length })}</p>
 
       {theory.passage && (
-        <section className="mt-6 rounded-panel border border-line bg-surface p-5 shadow-lift sm:p-7" aria-label="Texto">
+        <section className="mt-6 rounded-panel border border-line bg-surface p-5 shadow-lift sm:p-7" aria-label={t("student.lesson.passageAria")}>
           <div className="flex items-start justify-between gap-3">
             <h2 className="text-2xl font-bold">{theory.passage.title}</h2>
-            <SpeakButton text={theory.passage.paragraphs.join(" ")} label="Escuchar el texto" />
+            <SpeakButton text={theory.passage.paragraphs.join(" ")} label={t("student.lesson.listenPassage")} />
           </div>
           <div className="mt-3 max-w-[65ch] space-y-3 text-lg leading-relaxed">
             {theory.passage.paragraphs.map((p) => (
@@ -151,13 +150,13 @@ function Theory({ lessonRef, onStart, themeSoft }: { lessonRef: LessonRef; onSta
       <div className="mt-6 max-w-[68ch] space-y-3 text-[1.05rem] leading-relaxed text-ink/90">
         {theory.paragraphs.map((p) => (
           <p key={p}>
-            <RichText text={p} />
+            <RichText text={tx(p)} />
           </p>
         ))}
       </div>
 
       {theory.examples.length > 0 && (
-        <ul className="mt-6 space-y-3" aria-label="Ejemplos">
+        <ul className="mt-6 space-y-3" aria-label={t("student.lesson.examplesAria")}>
           {theory.examples.map((ex) => (
             <li key={ex.en} className={`flex items-center gap-3 rounded-control p-4 ${themeSoft}`}>
               <div className="min-w-0 flex-1">
@@ -174,14 +173,14 @@ function Theory({ lessonRef, onStart, themeSoft }: { lessonRef: LessonRef; onSta
         <p className="mt-6 flex max-w-[68ch] gap-3 rounded-control bg-accent-soft p-4 text-sm leading-relaxed text-ink">
           <Lightbulb className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           <span>
-            <strong className="font-bold">Truco: </strong>
-            {theory.tip}
+            <strong className="font-bold">{t("student.lesson.tip")}</strong>
+            {tx(theory.tip)}
           </span>
         </p>
       )}
 
       <Button type="button" className="mt-8 w-full sm:w-auto" onClick={onStart}>
-        Empezar ejercicios
+        {t("student.lesson.startExercises")}
         <ArrowRight className="size-4" aria-hidden="true" />
       </Button>
     </article>
@@ -189,9 +188,9 @@ function Theory({ lessonRef, onStart, themeSoft }: { lessonRef: LessonRef; onSta
 }
 
 function verdict(score: number): { title: string; text: string; stroke: string } {
-  if (score >= 80) return { title: "¡Muy bien!", text: "Dominas esta lección.", stroke: "stroke-object" };
-  if (score >= 50) return { title: "Vas por buen camino", text: "Repasa tus errores y vuelve a intentarlo.", stroke: "stroke-subject" };
-  return { title: "Esta lección merece otra vuelta", text: "Lee de nuevo la teoría y repite los ejercicios.", stroke: "stroke-verb" };
+  if (score >= 80) return { title: t("student.lesson.verdict.high.title"), text: t("student.lesson.verdict.high.text"), stroke: "stroke-object" };
+  if (score >= 50) return { title: t("student.lesson.verdict.mid.title"), text: t("student.lesson.verdict.mid.text"), stroke: "stroke-subject" };
+  return { title: t("student.lesson.verdict.low.title"), text: t("student.lesson.verdict.low.text"), stroke: "stroke-verb" };
 }
 
 function Results({
@@ -221,58 +220,58 @@ function Results({
         <ProgressRing value={score} size={168} stroke={16} colorClass={v.stroke}>
           <span>
             <span className="block font-display text-5xl font-extrabold">{score}</span>
-            <span className="text-sm text-muted">de 100</span>
+            <span className="text-sm text-muted">{t("student.lesson.outOf")}</span>
           </span>
         </ProgressRing>
         <h1 id="results-title" className="mt-6 text-3xl font-extrabold sm:text-4xl">
           {v.title}
         </h1>
         <p className="mt-2 text-muted">
-          {correct} de {answers.length} respuestas correctas. {v.text}
+          {t("student.lesson.correctCount", { correct, total: answers.length })} {v.text}
         </p>
         {previous !== null && (
           <p className="mt-1 text-sm text-muted">
-            Tu nota anterior en esta lección era {previous}.
+            {t("student.lesson.previous", { previous })}
           </p>
         )}
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           {following ? (
             <Button type="button" onClick={() => navigate(`${PATHS.student}/modulos/${following.module.id}/${following.lesson.id}`)}>
-              Siguiente: {following.lesson.title}
+              {t("student.lesson.nextLesson", { title: tx(following.lesson.title) })}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Button>
           ) : (
             <Button type="button" onClick={() => navigate(PATHS.student)}>
-              Ir al inicio
+              {t("student.lesson.home")}
             </Button>
           )}
           <Button type="button" variant="outline" onClick={onRetry}>
             <RotateCcw className="size-4" aria-hidden="true" />
-            Repetir lección
+            {t("student.lesson.retry")}
           </Button>
         </div>
         <p className="mt-5 text-sm">
           <Link to={`${PATHS.student}/modulos/${module.id}`} className="font-semibold text-brand-deep underline underline-offset-4">
-            Volver al módulo
+            {t("student.lesson.backToModule")}
           </Link>
         </p>
       </div>
 
       {mistakes.length > 0 && (
         <div className="mt-8">
-          <h2 className="text-2xl font-bold">Para repasar</h2>
+          <h2 className="text-2xl font-bold">{t("student.lesson.toReview")}</h2>
           <ul className="mt-4 space-y-3">
             {mistakes.map(({ exercise, given }) => (
               <li key={exercise.id} className="rounded-control border border-line bg-surface p-5">
                 <p className="font-display text-lg font-bold leading-snug">
-                  <PromptText text={exercise.prompt} fill={exercise.type === "order" ? null : correctAnswerText(exercise)} tone="right" />
+                  <PromptText text={tx(exercise.prompt)} fill={exercise.type === "order" ? null : correctAnswerText(exercise)} tone="right" />
                 </p>
                 {exercise.type === "order" && exercise.context && <p className="mt-1 text-muted">{exercise.context}</p>}
                 <p className="mt-2 text-sm">
-                  <span className="text-danger">Tu respuesta: {given}</span>
+                  <span className="text-danger">{t("student.lesson.yourAnswer", { given })}</span>
                 </p>
                 <p className="text-sm">
-                  <span className="text-ink">Correcta: {correctAnswerText(exercise)}</span>
+                  <span className="text-ink">{t("student.lesson.correctAnswer", { answer: correctAnswerText(exercise) })}</span>
                 </p>
                 <p className="mt-2 text-sm text-ink/75">{exercise.explain}</p>
               </li>

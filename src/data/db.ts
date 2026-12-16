@@ -6,11 +6,11 @@ import { readAllRecords, writeAllRecords } from "./userRepo";
 import type { DatabaseMeta } from "./types";
 
 /** Versión actual del esquema. Cada subida necesita su migración en MIGRATIONS. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 const META_KEY = "meta";
 
 /** Migraciones: la clave es la versión a la que se llega. Conservan los datos que ya existan. */
-const MIGRATIONS: Record<number, () => void> = {
+const MIGRATIONS: Record<number, () => void | Promise<void>> = {
   // v2: progreso del estudiante de prueba (lecciones completadas y respuestas).
   2: () => {
     const demo = readAllRecords().find((u) => u.email === DEMO_ACCOUNTS.student.email);
@@ -34,6 +34,13 @@ const MIGRATIONS: Record<number, () => void> = {
     writeAllRuns(runs);
     writeAllAttempts(attempts);
   },
+  // v4: cuenta de demostración de autodidacta (sin profesor), si todavía no existe.
+  4: async () => {
+    const users = readAllRecords();
+    if (users.some((u) => u.email === DEMO_ACCOUNTS.learner.email)) return;
+    const learner = (await buildSeedUsers()).find((u) => u.email === DEMO_ACCOUNTS.learner.email);
+    if (learner) writeAllRecords([...users, learner]);
+  },
 };
 
 let booting: Promise<void> | null = null;
@@ -52,7 +59,7 @@ export function ensureDatabase(): Promise<void> {
       writeJSON(META_KEY, meta);
     }
     for (let v = meta.version + 1; v <= SCHEMA_VERSION; v++) {
-      MIGRATIONS[v]?.();
+      await MIGRATIONS[v]?.();
       writeJSON<DatabaseMeta>(META_KEY, { ...meta, version: v });
     }
   })();

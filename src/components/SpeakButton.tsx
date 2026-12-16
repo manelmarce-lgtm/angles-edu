@@ -1,14 +1,16 @@
+import { t } from "@/i18n";
 import { Volume2 } from "lucide-react";
 
-const supported = typeof window !== "undefined" && "speechSynthesis" in window;
+export const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+const supported = canSpeak;
 
-export function speak(text: string): void {
+export function speak(text: string, rate = 0.92): void {
   if (!supported) return;
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "en-GB";
-    utterance.rate = 0.92;
+    utterance.rate = rate;
     window.speechSynthesis.speak(utterance);
   } catch {
     /* sin voz disponible: no se hace nada */
@@ -16,7 +18,7 @@ export function speak(text: string): void {
 }
 
 /** Lee un texto en inglés en voz alta. Se oculta si el navegador no tiene síntesis de voz. */
-export function SpeakButton({ text, label = "Escuchar" }: { text: string; label?: string }) {
+export function SpeakButton({ text, label = t("student.listen") }: { text: string; label?: string }) {
   if (!supported) return null;
   return (
     <button

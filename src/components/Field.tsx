@@ -14,7 +14,7 @@ export function Field({ label, error, hint, trailing, className = "", ...rest }:
   const hasMessage = Boolean(error || hint);
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
+      <label htmlFor={id} className="mb-2 block text-base font-semibold">
         {label}
       </label>
       <div className="relative">
@@ -23,7 +23,7 @@ export function Field({ label, error, hint, trailing, className = "", ...rest }:
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={hasMessage ? messageId : undefined}
-          className={`min-h-12 w-full rounded-control border bg-surface px-4 text-base transition placeholder:text-muted/60 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 ${
+          className={`min-h-14 w-full rounded-control border bg-surface px-4 text-lg transition placeholder:text-muted/60 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 ${
             error ? "border-danger" : "border-line hover:border-ink/30"
           } ${trailing ? "pr-12" : ""} ${className}`}
         />

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { t, type MessageKey } from "@/i18n";
 
 type Part = "s" | "v" | "o";
 
 interface Example {
   active: Record<Part, string>;
   passive: Record<Part, string>;
-  note: string;
+  note: MessageKey;
 }
 
 /* Las frases son las de la versión original de la web (Passive Voice). */
@@ -13,17 +14,17 @@ const EXAMPLES: Example[] = [
   {
     active: { s: "Anna", v: "writes", o: "the report" },
     passive: { s: "by Anna", v: "is written", o: "The report" },
-    note: "En presente, el verbo pasa a am / is / are + participio.",
+    note: "auth.flip.note1",
   },
   {
     active: { s: "David", v: "designed", o: "the interface" },
     passive: { s: "by David", v: "was designed", o: "The interface" },
-    note: "En pasado, el verbo pasa a was / were + participio.",
+    note: "auth.flip.note2",
   },
   {
     active: { s: "Tom", v: "doesn't check", o: "the files" },
     passive: { s: "by Tom", v: "aren't checked", o: "The files" },
-    note: "En negativa, el «not» se queda con «be», que concuerda con el nuevo sujeto.",
+    note: "auth.flip.note3",
   },
 ];
 
@@ -38,10 +39,10 @@ const TILE: Record<Part, string> = {
   o: "bg-object",
 };
 
-const LEGEND: { part: Part; label: string }[] = [
-  { part: "s", label: "Quién hace la acción" },
-  { part: "v", label: "La acción" },
-  { part: "o", label: "Quién la recibe" },
+const LEGEND: { part: Part; label: MessageKey }[] = [
+  { part: "s", label: "auth.flip.who" },
+  { part: "v", label: "auth.flip.action" },
+  { part: "o", label: "auth.flip.receiver" },
 ];
 
 const AUTO_MS = 3600;
@@ -123,11 +124,11 @@ export function SentenceFlip() {
         ))}
       </div>
       <p className="sr-only" aria-live="polite">
-        {voice === "active" ? "Activa" : "Pasiva"}: {sentence}
+        {voice === "active" ? t("auth.flip.activeName") : t("auth.flip.passiveName")}: {sentence}
       </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <div role="group" aria-label="Voz de la frase" className="inline-flex rounded-full bg-white/15 p-1">
+        <div role="group" aria-label={t("auth.flip.group")} className="inline-flex rounded-full bg-white/15 p-1">
           {(["active", "passive"] as const).map((v) => (
             <button
               key={v}
@@ -149,13 +150,13 @@ export function SentenceFlip() {
           {LEGEND.map(({ part, label }) => (
             <li key={part} className="inline-flex items-center gap-1.5">
               <span className={`${TILE[part]} size-2.5 rounded-full`} aria-hidden="true" />
-              {label}
+              {t(label)}
             </li>
           ))}
         </ul>
       </div>
 
-      <p className="mt-4 hidden min-h-10 max-w-md text-sm text-white/85 sm:block">{example.note}</p>
+      <p className="mt-4 hidden min-h-10 max-w-md text-sm text-white/85 sm:block">{t(example.note)}</p>
     </div>
   );
 }

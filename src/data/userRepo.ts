@@ -49,5 +49,7 @@ export function listStudents(actor: PublicUser | null): PublicUser[] {
 export function getStudent(actor: PublicUser | null, studentId: string): PublicUser | undefined {
   assertCanAccessStudent(actor, studentId);
   const record = findRecordById(studentId);
-  return record && record.role === "student" ? toPublicUser(record) : undefined;
+  // El profesor solo ve estudiantes de su grupo; una persona autodidacta solo se ve a sí misma.
+  if (!record) return undefined;
+  return record.role === "student" || record.id === actor?.id ? toPublicUser(record) : undefined;
 }

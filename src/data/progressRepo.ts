@@ -1,7 +1,7 @@
 import { newId } from "@/lib/crypto";
 import { readJSON, writeJSON } from "./storage";
 import { assertCanAccessStudent, assertRole } from "./policy";
-import type { Attempt, LessonRun, PublicUser } from "./types";
+import { LEARNING_ROLES, type Attempt, type LessonRun, type PublicUser } from "./types";
 
 const RUNS_KEY = "runs";
 const ATTEMPTS_KEY = "attempts";
@@ -50,7 +50,7 @@ export function saveAttempt(
   actor: PublicUser | null,
   input: { moduleId: string; lessonId: string; exerciseId: string; correct: boolean; review?: boolean },
 ): void {
-  assertRole(actor, "student");
+  assertRole(actor, LEARNING_ROLES);
   const attempt: Attempt = { id: newId("a"), studentId: actor.id, at: new Date().toISOString(), ...input };
   writeAllAttempts([...readAllAttempts(), attempt]);
 }
@@ -59,7 +59,7 @@ export function saveRun(
   actor: PublicUser | null,
   input: { moduleId: string; lessonId: string; correct: number; total: number },
 ): LessonRun {
-  assertRole(actor, "student");
+  assertRole(actor, LEARNING_ROLES);
   const run: LessonRun = { id: newId("r"), studentId: actor.id, completedAt: new Date().toISOString(), ...input };
   writeAllRuns([...readAllRuns(), run]);
   return run;
@@ -67,7 +67,7 @@ export function saveRun(
 
 /** Borra todo el progreso del propio estudiante (lecciones y respuestas). */
 export function resetMyProgress(actor: PublicUser | null): void {
-  assertRole(actor, "student");
+  assertRole(actor, LEARNING_ROLES);
   writeAllRuns(readAllRuns().filter((r) => r.studentId !== actor.id));
   writeAllAttempts(readAllAttempts().filter((a) => a.studentId !== actor.id));
 }

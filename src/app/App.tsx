@@ -1,8 +1,13 @@
+import { useLang } from "@/i18n";
 import { HashRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./AuthContext";
 import { PublicOnly, RequireRole } from "./guards";
+import { LEARNING_ROLES } from "@/data/types";
 import { PATHS } from "./paths";
 import { AppShell } from "./layouts/AppShell";
+import { PublicShell } from "./layouts/PublicChrome";
+import { LearnIndex } from "@/features/learn/LearnIndex";
+import { LearnModulePage } from "@/features/learn/LearnModulePage";
 import { NotFound } from "./pages/NotFound";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { LandingPage } from "@/features/landing/LandingPage";
@@ -19,24 +24,32 @@ import { StudentDetail } from "@/features/teacher/StudentDetail";
 
 // HashRouter: las rutas viven tras "#/", así funciona en cualquier hosting estático.
 export function App() {
+  // Al cambiar de idioma se vuelve a montar el árbol de rutas para que todo el texto se renueve.
+  const { lang } = useLang();
   return (
     <AuthProvider>
       <ToastProvider>
       <HashRouter>
-        <Routes>
+        <Routes key={lang}>
           <Route path="/" element={<LandingPage />} />
+          <Route path={PATHS.learn} element={<PublicShell />}>
+            <Route index element={<LearnIndex />} />
+            <Route path=":moduleId" element={<LearnModulePage />} />
+          </Route>
           <Route path={PATHS.login} element={<PublicOnly><LoginPage mode="login" /></PublicOnly>} />
           <Route path={PATHS.register} element={<PublicOnly><LoginPage mode="register" /></PublicOnly>} />
 
           <Route
             path={PATHS.student}
             element={
-              <RequireRole role="student">
+              <RequireRole role={LEARNING_ROLES}>
                 <AppShell />
               </RequireRole>
             }
           >
             <Route index element={<StudentDashboard />} />
+            <Route path="aprende" element={<LearnIndex />} />
+            <Route path="aprende/:moduleId" element={<LearnModulePage />} />
             <Route path="modulos" element={<ModulesPage />} />
             <Route path="modulos/:moduleId" element={<ModulePage />} />
             <Route path="modulos/:moduleId/:lessonId" element={<LessonPlayer />} />

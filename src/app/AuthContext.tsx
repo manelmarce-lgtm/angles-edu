@@ -7,7 +7,7 @@ interface AuthValue {
   status: "loading" | "ready";
   user: PublicUser | null;
   login: (input: { email: string; password: string; role: Role }) => Promise<PublicUser>;
-  register: (input: { name: string; email: string; password: string }) => Promise<PublicUser>;
+  register: (input: { name: string; email: string; password: string; kind?: "student" | "learner" }) => Promise<PublicUser>;
   quickLogin: (role: Role) => Promise<PublicUser>;
   logout: () => void;
   /** Vuelve a leer el usuario de la capa de datos (tras cambiar el nombre, por ejemplo). */

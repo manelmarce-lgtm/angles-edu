@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Compass } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
+import { t } from "@/i18n";
 import { useAuth } from "../AuthContext";
 import { PATHS, homeFor } from "../paths";
 
@@ -14,14 +15,14 @@ export function NotFound() {
           <Compass className="size-8" aria-hidden="true" />
         </span>
         <h1 id="nf-title" className="mt-6 text-3xl font-extrabold sm:text-4xl">
-          No encontramos esta página
+          {t("shell.notFound.title")}
         </h1>
-        <p className="mt-3 text-muted">La dirección no existe o se ha movido. Vuelve al inicio y sigue desde ahí.</p>
+        <p className="mt-3 text-muted">{t("shell.notFound.text")}</p>
         <Link
           to={user ? homeFor(user.role) : PATHS.login}
           className="mt-8 inline-flex min-h-12 items-center rounded-control bg-brand px-6 font-semibold text-on-brand transition hover:bg-brand-deep active:scale-[0.98]"
         >
-          {user ? "Ir a mi inicio" : "Ir a iniciar sesión"}
+          {user ? t("shell.notFound.home") : t("shell.notFound.login")}
         </Link>
       </section>
     </main>

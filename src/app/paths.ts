@@ -5,7 +5,11 @@ export const PATHS = {
   register: "/registro",
   student: "/estudiante",
   teacher: "/profesor",
+  /** Teoría pública (sin cuenta). Dentro de la app vive en `${student}/aprende`. */
+  learn: "/aprende",
 } as const;
+
+export const LEARN_IN_APP = "/estudiante/aprende";
 
 export function homeFor(role: Role): string {
   return role === "teacher" ? PATHS.teacher : PATHS.student;
