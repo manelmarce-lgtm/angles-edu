@@ -42,6 +42,10 @@ npm run build    # genera dist/ (web estática)
 `dist/` es una web estática con rutas por `#`, así que funciona desde cualquier carpeta de GitHub Pages
 o de un hosting estático sin configurar redirecciones.
 
+## Cuentas de profesor
+
+Desde la pantalla pública solo se crean cuentas de **estudiante** y de **autodidacta**. El acceso de profesor es una **demostración**: usa la cuenta de prueba (Laura Vidal), que ve seis alumnos de ejemplo. Es intencionado: todos los datos se guardan en el navegador de cada persona, así que un panel de profesor con alumnos reales necesitaría un servidor con inicio de sesión (por ejemplo Supabase o Firebase).
+
 ## Cuentas de prueba (contraseña `demo1234`)
 
 | Rol        | Correo                      |
