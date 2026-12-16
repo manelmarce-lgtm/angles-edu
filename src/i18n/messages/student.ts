@@ -1,7 +1,8 @@
 const es = {
   // Compartidas
   "student.continue": "Continuar",
-  "student.exit": "Salir",
+  "student.exit": "Salir de la lección",
+  "student.exitReview": "Salir del repaso",
   "student.check": "Comprobar",
   "student.progressIn": "Progreso en {name}",
   "student.lessonMeta": "{minutes} min · {n} {n:ejercicio|ejercicios}",
@@ -24,6 +25,7 @@ const es = {
   "student.dashboard.progress.title": "Avance global",
   "student.dashboard.progress.completed": "{done} de {total} lecciones completadas",
   "student.dashboard.streak.title": "Racha de días",
+  "student.dashboard.streak.help": "Un día cuenta cuando completas al menos una lección. Se muestran los últimos 7 días, hasta hoy.",
   "student.dashboard.streak.days": "{n:día seguido|días seguidos}",
   "student.dashboard.week.aria": "Actividad de los últimos 7 días",
   "student.dashboard.week.active": "{day}: practicaste",
@@ -42,7 +44,7 @@ const es = {
 
   // Módulos
   "student.modules.title": "Módulos",
-  "student.modules.intro": "{n} bloques con teoría breve y ejercicios con corrección al instante. Puedes empezar por el que quieras.",
+  "student.modules.intro": "{n} bloques con teoría breve y ejercicios con corrección al instante. Puedes empezar por el que quieras. Si solo quieres leer la teoría, ve a «Aprender».",
   "student.modules.avg": "Nota media {avg}",
   "student.modules.level": "Nivel {level}",
   "student.module.back": "Todos los módulos",
@@ -53,6 +55,7 @@ const es = {
   // Mi progreso
   "student.progress.title": "Mi progreso",
   "student.progress.privacy": "Solo tú puedes ver estos datos, además de tu profesor.",
+  "student.progress.privacyLearner": "Solo tú puedes ver estos datos: nadie más tiene acceso a tu progreso.",
   "student.progress.byModule": "Por módulo",
   "student.progress.doneAvg": "{done}/{total} · nota {avg}",
   "student.progress.weakTitle": "Dónde más fallas",
@@ -168,7 +171,8 @@ const es = {
 
 const ca: Record<keyof typeof es, string> = {
   "student.continue": "Continua",
-  "student.exit": "Surt",
+  "student.exit": "Surt de la lliçó",
+  "student.exitReview": "Surt del repàs",
   "student.check": "Comprova",
   "student.progressIn": "Progrés a {name}",
   "student.lessonMeta": "{minutes} min · {n} {n:exercici|exercicis}",
@@ -190,6 +194,7 @@ const ca: Record<keyof typeof es, string> = {
   "student.dashboard.progress.title": "Progrés global",
   "student.dashboard.progress.completed": "{done} de {total} lliçons completades",
   "student.dashboard.streak.title": "Ratxa de dies",
+  "student.dashboard.streak.help": "Un dia compta quan completes almenys una lliçó. Es mostren els últims 7 dies, fins avui.",
   "student.dashboard.streak.days": "{n:dia seguit|dies seguits}",
   "student.dashboard.week.aria": "Activitat dels últims 7 dies",
   "student.dashboard.week.active": "{day}: vas practicar",
@@ -207,7 +212,7 @@ const ca: Record<keyof typeof es, string> = {
   "student.dashboard.modulesAll": "Veure'ls tots",
 
   "student.modules.title": "Mòduls",
-  "student.modules.intro": "{n} blocs amb teoria breu i exercicis amb correcció a l'instant. Pots començar pel que vulguis.",
+  "student.modules.intro": "{n} blocs amb teoria breu i exercicis amb correcció a l'instant. Pots començar pel que vulguis. Si només vols llegir la teoria, ves a «Aprendre».",
   "student.modules.avg": "Nota mitjana {avg}",
   "student.modules.level": "Nivell {level}",
   "student.module.back": "Tots els mòduls",
@@ -217,6 +222,7 @@ const ca: Record<keyof typeof es, string> = {
 
   "student.progress.title": "El meu progrés",
   "student.progress.privacy": "Només tu pots veure aquestes dades, a més del teu professor.",
+  "student.progress.privacyLearner": "Només tu pots veure aquestes dades: ningú més té accés al teu progrés.",
   "student.progress.byModule": "Per mòdul",
   "student.progress.doneAvg": "{done}/{total} · nota {avg}",
   "student.progress.weakTitle": "On falles més",
@@ -325,7 +331,8 @@ const ca: Record<keyof typeof es, string> = {
 
 const en: Record<keyof typeof es, string> = {
   "student.continue": "Continue",
-  "student.exit": "Exit",
+  "student.exit": "Leave lesson",
+  "student.exitReview": "Leave review",
   "student.check": "Check",
   "student.progressIn": "Progress in {name}",
   "student.lessonMeta": "{minutes} min · {n} {n:exercise|exercises}",
@@ -347,6 +354,7 @@ const en: Record<keyof typeof es, string> = {
   "student.dashboard.progress.title": "Overall progress",
   "student.dashboard.progress.completed": "{done} of {total} lessons completed",
   "student.dashboard.streak.title": "Daily streak",
+  "student.dashboard.streak.help": "A day counts when you complete at least one lesson. The last 7 days are shown, up to today.",
   "student.dashboard.streak.days": "{n:day in a row|days in a row}",
   "student.dashboard.week.aria": "Activity over the last 7 days",
   "student.dashboard.week.active": "{day}: you practised",
@@ -364,7 +372,7 @@ const en: Record<keyof typeof es, string> = {
   "student.dashboard.modulesAll": "View all",
 
   "student.modules.title": "Modules",
-  "student.modules.intro": "{n} blocks with short theory and exercises with instant feedback. You can start with whichever you like.",
+  "student.modules.intro": "{n} blocks with short theory and exercises with instant feedback. You can start with whichever you like. If you only want to read the theory, go to “Learn”.",
   "student.modules.avg": "Average score {avg}",
   "student.modules.level": "Level {level}",
   "student.module.back": "All modules",
@@ -374,6 +382,7 @@ const en: Record<keyof typeof es, string> = {
 
   "student.progress.title": "My progress",
   "student.progress.privacy": "Only you can see this data, apart from your teacher.",
+  "student.progress.privacyLearner": "Only you can see this data: nobody else has access to your progress.",
   "student.progress.byModule": "By module",
   "student.progress.doneAvg": "{done}/{total} · score {avg}",
   "student.progress.weakTitle": "Where you slip up most",

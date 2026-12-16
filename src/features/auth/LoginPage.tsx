@@ -135,6 +135,7 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
 
           <h2 className="text-5xl font-extrabold sm:text-6xl">{isRegister ? t("auth.register.title") : t("auth.login.title")}</h2>
           <p className="mt-3 text-lg text-muted">{isRegister ? t("auth.register.sub") : t("auth.login.sub")}</p>
+          <p className="mt-2 text-sm text-muted">{t("auth.local")}</p>
 
           <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-9 space-y-6">
             {!isRegister && (

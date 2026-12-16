@@ -14,7 +14,7 @@ import { useMyProgress } from "./useMyProgress";
 export function ProgressPage() {
   const data = useMyProgress();
   if (!data) return null;
-  const { stats, runs, attempts } = data;
+  const { stats, runs, attempts, user } = data;
 
   const weak = weakTopics(attempts, 3);
   const history = [...runs].sort((a, b) => b.completedAt.localeCompare(a.completedAt)).slice(0, 8);
@@ -22,7 +22,7 @@ export function ProgressPage() {
   return (
     <div className="animate-rise">
       <h1 className="text-3xl font-extrabold sm:text-4xl">{t("student.progress.title")}</h1>
-      <p className="mt-2 max-w-xl text-muted">{t("student.progress.privacy")}</p>
+      <p className="mt-2 max-w-xl text-muted">{t(user.role === "learner" ? "student.progress.privacyLearner" : "student.progress.privacy")}</p>
 
       <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
         <section aria-labelledby="by-module" className="rounded-panel border border-line bg-surface p-6 shadow-lift">

@@ -151,7 +151,7 @@ function Session({ items, totalPending, onDone }: { items: ReviewItem[]; totalPe
           className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-muted transition hover:bg-ink/5 hover:text-ink"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          {t("student.exit")}
+          {t("student.exitReview")}
         </Link>
         <ol className="flex flex-1 gap-1.5" aria-label={t("student.exerciseOf", { n: index + 1, total })}>
           {items.map((it, i) => (

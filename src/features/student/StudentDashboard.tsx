@@ -108,6 +108,7 @@ export function StudentDashboard() {
                 <span className="font-display text-3xl font-extrabold text-ink">{stats.streak}</span>{" "}
                 {t("student.dashboard.streak.days", { n: stats.streak })}
               </p>
+              <p className="mt-1 text-sm text-muted">{t("student.dashboard.streak.help")}</p>
             </div>
           </div>
           <ol className="mt-5 grid grid-cols-7 gap-2" aria-label={t("student.dashboard.week.aria")}>

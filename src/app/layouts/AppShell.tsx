@@ -139,7 +139,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
               }}
               aria-label={t("shell.logout")}
               title={t("shell.logout")}
-              className="ml-1 inline-grid size-10 place-items-center rounded-xl border border-line transition hover:border-ink/40 hover:bg-brand-wash active:scale-[0.97]"
+              className="ml-1 hidden size-10 place-items-center rounded-xl border border-line transition hover:border-ink/40 hover:bg-brand-wash active:scale-[0.97] sm:inline-grid"
             >
               <LogOut className="size-4" aria-hidden="true" />
             </button>
@@ -159,14 +159,14 @@ export function AppShell({ children }: { children?: ReactNode }) {
         aria-label={t("shell.nav.mobile")}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
       >
-        <ul className={`mx-auto grid max-w-md ${NAV[user.role].length > 1 ? "grid-cols-4" : "grid-cols-1"}`}>
+        <ul className="mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${NAV[user.role].length}, minmax(0, 1fr))` }}>
           {NAV[user.role].map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
               <NavLink
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold transition ${
+                  `flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[11px] font-semibold leading-tight transition ${
                     isActive ? "text-ink" : "text-muted"
                   }`
                 }
