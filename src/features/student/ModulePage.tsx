@@ -66,7 +66,7 @@ export function ModulePage() {
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-xl font-bold leading-snug">{tx(lesson.title)}</span>
                   <span className="mt-0.5 block text-sm text-muted">{tx(lesson.summary)}</span>
-                  <span className="mt-1 block text-xs text-muted">
+                  <span className="mt-1 block text-sm text-muted">
                     {t("student.lessonMeta", { minutes: lesson.minutes, n: lesson.exercises.length })}
                   </span>
                 </span>
@@ -74,7 +74,7 @@ export function ModulePage() {
                   {run ? (
                     <>
                       <span className="block font-display text-2xl font-extrabold">{scoreOf(run)}</span>
-                      <span className="text-xs font-semibold text-brand-deep">{t("student.module.repeat")}</span>
+                      <span className="text-sm font-semibold text-brand-deep">{t("student.module.repeat")}</span>
                     </>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand-deep">

@@ -19,7 +19,7 @@ export function LanguageSwitch({ className = "", onDark = false }: { className?:
             aria-label={l.native}
             title={l.native}
             onClick={() => set(l.id)}
-            className={`min-h-11 min-w-11 rounded-full px-2.5 text-xs font-bold tracking-wide transition active:scale-95 ${
+            className={`min-h-11 min-w-11 rounded-full px-2.5 text-sm font-bold tracking-wide transition active:scale-95 ${
               active ? "bg-accent text-on-accent" : idle
             }`}
           >
@@ -51,7 +51,7 @@ export function LanguageSelect() {
             }`}
           >
             {l.native}
-            <span className="text-xs font-bold text-muted">{l.short}</span>
+            <span className="text-sm font-bold text-muted">{l.short}</span>
           </button>
         );
       })}

@@ -105,7 +105,7 @@ export function ProgressPage() {
                       {score}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{tx(ref.lesson.title)}</span>
+                      <span className="block font-semibold leading-snug">{tx(ref.lesson.title)}</span>
                       <span className="text-sm text-muted">{moduleTitle(ref.module.id)}</span>
                     </span>
                     <span className="shrink-0 text-sm text-muted">{formatRelative(run.completedAt)}</span>

@@ -220,7 +220,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             const Icon = item.icon;
             return (
               <li key={item.id} role="presentation">
-                {header && <p className="px-3 pb-1 pt-3 text-xs font-semibold text-muted">{header}</p>}
+                {header && <p className="px-3 pb-1 pt-3 text-sm font-semibold text-muted">{header}</p>}
                 <div
                   id={`${listId}-${item.id}`}
                   role="option"

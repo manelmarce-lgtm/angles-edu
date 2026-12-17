@@ -124,7 +124,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
             >
               <span className="hidden max-w-[11rem] min-w-0 leading-tight 2xl:block">
                 <span className="block truncate text-sm font-semibold" title={user.name}>{user.name}</span>
-                <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-muted">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm text-muted">
                   <RoleIcon className="size-3" aria-hidden="true" />
                   {roleLabel(user.role)}
                 </span>

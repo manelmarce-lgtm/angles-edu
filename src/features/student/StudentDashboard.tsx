@@ -124,7 +124,7 @@ export function StudentDashboard() {
                     {t(active ? "student.dashboard.week.active" : "student.dashboard.week.inactive", { day: date.toLocaleDateString(getLocale(), { weekday: "long" }) })}
                   </span>
                 </span>
-                <span className="text-xs font-semibold uppercase text-muted" aria-hidden="true">
+                <span className="text-sm font-semibold uppercase text-muted" aria-hidden="true">
                   {weekday.format(date)}
                 </span>
               </li>
@@ -245,7 +245,7 @@ export function StudentDashboard() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-3">
-                      <span className="truncate font-display text-lg font-bold">{moduleTitle(m.id)}</span>
+                      <span className="font-display text-lg font-bold leading-snug">{moduleTitle(m.id)}</span>
                       <span className="shrink-0 text-sm text-muted">
                         {s.done}/{s.total}
                       </span>

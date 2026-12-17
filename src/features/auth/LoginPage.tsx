@@ -135,8 +135,6 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
 
           <h2 className="text-5xl font-extrabold sm:text-6xl">{isRegister ? t("auth.register.title") : t("auth.login.title")}</h2>
           <p className="mt-3 text-lg text-muted">{isRegister ? t("auth.register.sub") : t("auth.login.sub")}</p>
-          <p className="mt-2 text-sm text-muted">{t("auth.local")}</p>
-          {isRegister && <p className="mt-2 text-sm text-muted">{t("auth.teacherNote")}</p>}
 
           <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-9 space-y-6">
             {!isRegister && (
@@ -285,6 +283,11 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
             )}
           </p>
 
+          <div className="mt-6 space-y-1.5 rounded-control bg-ink/5 p-3.5 text-sm text-muted">
+            <p>{t("auth.local")}</p>
+            {isRegister && <p>{t("auth.teacherNote")}</p>}
+          </div>
+
           {/* Acceso rápido */}
           <section aria-labelledby="quick-title" className="mt-8 rounded-panel border-2 border-ink bg-surface p-5 sm:p-6">
             <h3 id="quick-title" className="font-display text-2xl font-bold">
@@ -300,7 +303,7 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
                   loading={busy === r}
                   disabled={loading}
                   onClick={() => void run(r, () => quickLogin(r))}
-                  className="min-h-14 justify-between px-5 text-left text-base"
+                  className="min-h-14 flex-col items-start justify-center gap-0.5 px-5 py-2 text-left text-base sm:flex-row sm:items-center sm:justify-between"
                 >
                   <span className="flex items-center gap-2.5">
                     {r === "teacher" ? <UsersRound className="size-4" aria-hidden="true" /> : r === "student" ? <GraduationCap className="size-4" aria-hidden="true" /> : <Sprout className="size-4" aria-hidden="true" />}
@@ -336,7 +339,7 @@ export function LoginPage({ mode }: { mode: "login" | "register" }) {
             </details>
           </section>
 
-          <p className="mt-8 flex items-center justify-center gap-2.5 text-xs text-muted">
+          <p className="mt-8 flex items-center justify-center gap-2.5 text-sm text-muted">
             <span className="rounded-md bg-white px-1.5 py-1">
               <img src="./mmj-logo.png" alt="" width="48" height="27" className="h-auto w-12" />
             </span>

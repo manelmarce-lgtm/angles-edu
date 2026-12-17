@@ -146,7 +146,7 @@ export function SentenceFlip() {
             </button>
           ))}
         </div>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/85">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/85">
           {LEGEND.map(({ part, label }) => (
             <li key={part} className="inline-flex items-center gap-1.5">
               <span className={`${TILE[part]} size-2.5 rounded-full`} aria-hidden="true" />

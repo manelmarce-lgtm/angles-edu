@@ -47,7 +47,7 @@ export function Achievements({ items }: { items: Achievement[] }) {
                 </p>
                 <p className="mt-0.5 text-sm text-muted">{a.description}</p>
                 {!a.unlocked && a.target > 1 && (
-                  <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-muted">
+                  <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-muted">
                     <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
                       <span className="block h-full rounded-full bg-ink" style={{ width: `${(a.progress / a.target) * 100}%` }} />
                     </span>

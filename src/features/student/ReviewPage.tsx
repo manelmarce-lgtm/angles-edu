@@ -78,7 +78,7 @@ export function ReviewPage() {
                 <li key={`${moduleId}/${lessonId}`} className="flex items-center gap-3 py-3">
                   <ModuleMark moduleId={moduleId} className="size-4" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{tx(ref?.lesson.title ?? "")}</span>
+                    <span className="block font-semibold leading-snug">{tx(ref?.lesson.title ?? "")}</span>
                     <span className="text-sm text-muted">{ref ? moduleTitle(ref.module.id) : ""}</span>
                   </span>
                   <span className="rounded-full bg-brand-soft px-3 py-1 text-sm font-bold">{n}</span>

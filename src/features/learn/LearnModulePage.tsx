@@ -62,7 +62,7 @@ export function LearnModulePage() {
         </div>
       </header>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <nav aria-label={t("learn.toc")} className="lg:sticky lg:top-24 lg:self-start">
           <p className="text-sm font-semibold text-muted">{t("learn.toc")}</p>
           <ul className="mt-2 flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
@@ -94,7 +94,7 @@ export function LearnModulePage() {
           <Link to={`${base}/${prev.id}`} className="flex min-h-14 items-center gap-3 rounded-control border border-line bg-surface p-4 transition hover:border-ink/40">
             <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
             <span>
-              <span className="block text-xs text-muted">{t("learn.prev")}</span>
+              <span className="block text-sm text-muted">{t("learn.prev")}</span>
               <span className="font-semibold">{moduleTitle(prev.id)}</span>
             </span>
           </Link>
@@ -104,7 +104,7 @@ export function LearnModulePage() {
         {next && (
           <Link to={`${base}/${next.id}`} className="flex min-h-14 items-center justify-end gap-3 rounded-control border border-line bg-surface p-4 text-right transition hover:border-ink/40">
             <span>
-              <span className="block text-xs text-muted">{t("learn.next")}</span>
+              <span className="block text-sm text-muted">{t("learn.next")}</span>
               <span className="font-semibold">{moduleTitle(next.id)}</span>
             </span>
             <ArrowRight className="size-4 shrink-0" aria-hidden="true" />

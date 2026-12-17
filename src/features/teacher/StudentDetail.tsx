@@ -243,7 +243,7 @@ export function StudentDetail() {
                     <div className="mt-2">
                       <ProgressBar value={Math.round((s.done / s.total) * 100)} barClass={theme.bar} label={t("teacher.detail.moduleProgress", { name: student.name, module: moduleTitle(m.id) })} />
                     </div>
-                    <p className="mt-1 text-xs text-muted">
+                    <p className="mt-1 text-sm text-muted">
                       {t("teacher.detail.moduleLessons", { done: s.done, total: s.total })}
                     </p>
                   </div>
@@ -265,7 +265,7 @@ export function StudentDetail() {
                               <span className="sr-only">{t("teacher.detail.completed")}</span>
                             </span>
                           ) : (
-                            <span className="shrink-0 text-xs text-muted">{t("teacher.detail.notDone")}</span>
+                            <span className="shrink-0 text-sm text-muted">{t("teacher.detail.notDone")}</span>
                           )}
                         </div>
                         {lessonRuns.length > 0 && (

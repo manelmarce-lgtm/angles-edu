@@ -36,7 +36,7 @@ function Flags({ flags }: { flags: StudentFlag[] }) {
       {flags.map((f) => {
         const info = flagInfo(f);
         return (
-          <span key={f} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${info.tone}`}>
+          <span key={f} className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${info.tone}`}>
             {info.text}
           </span>
         );
@@ -55,7 +55,7 @@ function WeakChips({ s }: { s: StudentSummary }) {
         return (
           <li
             key={`${w.moduleId}/${w.lessonId}`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-ink/5 px-2.5 py-1 text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-ink/5 px-2.5 py-1 text-sm font-semibold"
             title={t("teacher.table.weakTitle", { module: moduleTitle(ref.module.id), errors: w.errors, total: w.total })}
           >
             <ModuleMark moduleId={w.moduleId} className="size-2.5" />
@@ -247,7 +247,7 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
                     <td className="px-4 py-4">
                       <span className="font-display text-lg font-extrabold">{s.modulesCompleted}</span>
                       <span className="text-muted"> {t("teacher.table.modulesOf", { n: MODULES.length })}</span>
-                      <span className="block text-xs text-muted">
+                      <span className="block text-sm text-muted">
                         {t("teacher.table.lessonsOf", { done: s.stats.completedLessons, total: s.stats.totalLessons })}
                       </span>
                     </td>
@@ -278,7 +278,7 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
                     <Avatar name={s.student.name} tone={s.student.avatarTone} />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{s.student.name}</p>
-                      <p className="text-xs text-muted">
+                      <p className="text-sm text-muted">
                         {s.student.lastLoginAt ? t("teacher.table.loginRelative", { when: formatRelative(s.student.lastLoginAt) }) : t("teacher.table.neverLoggedIn")}
                       </p>
                     </div>
@@ -297,7 +297,7 @@ export function StudentTable({ summaries }: { summaries: StudentSummary[] }) {
                     </div>
                   )}
                   <div className="mt-3">
-                    <p className="mb-1 text-xs text-muted">{t("teacher.csv.weak")}</p>
+                    <p className="mb-1 text-sm text-muted">{t("teacher.csv.weak")}</p>
                     <WeakChips s={s} />
                   </div>
                 </Link>
