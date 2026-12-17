@@ -8,7 +8,7 @@ React + TypeScript + Vite + Tailwind CSS. Sin servidor: los datos se guardan en 
 
 - **Estudiante**: inicio con avance global, racha de días, nota media y siguiente lección recomendada; 12 módulos
   (Inglés básico, Tiempos verbales, Verbos modales, Condicionales, Passive Voice, Estilo indirecto, Phrasal verbs,
-  Preposiciones y conectores, Vocabulario en contexto, Listening, Reading, Writing) con 44 lecciones y 220 ejercicios
+  Preposiciones y conectores, Vocabulario en contexto, Listening, Reading, Writing) con 47 lecciones y 235 ejercicios
   con corrección inmediata; pantalla «Mi progreso» con los temas donde más falla.
 - **Profesor**: panel con el progreso de todo el grupo (tabla ordenable, buscador, alertas, gráficas) y detalle de
   cada estudiante con su evolución por módulo. Cualquier alumno que se registre aparece en el panel.

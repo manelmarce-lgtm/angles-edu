@@ -8,10 +8,14 @@ export function speak(text: string, rate = 0.92): void {
   if (!supported) return;
   try {
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "en-GB";
-    utterance.rate = rate;
-    window.speechSynthesis.speak(utterance);
+    // Los textos largos se trocean por frases: algunos navegadores cortan una locución de más de ~15 s.
+    const parts = text.match(/[^.!?]+[.!?]*/g)?.map((x) => x.trim()).filter(Boolean) ?? [text];
+    for (const part of parts) {
+      const utterance = new SpeechSynthesisUtterance(part);
+      utterance.lang = "en-GB";
+      utterance.rate = rate;
+      window.speechSynthesis.speak(utterance);
+    }
   } catch {
     /* sin voz disponible: no se hace nada */
   }

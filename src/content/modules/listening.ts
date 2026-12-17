@@ -2,11 +2,20 @@ import type { Module } from "../types";
 
 const HOW = "Pulsa «Escuchar» tantas veces como quieras. Si te cuesta, usa «Más despacio». La transcripción está oculta: úsala solo para comprobar al final.";
 
+const LONG_T1 =
+  "Hi Emma, have you decided where to go for your holiday? Yes, I think so. I'm choosing between Lisbon and Prague. Lisbon is warmer, but the flights are more expensive. How much are they? About two hundred and fifty euros return, while Prague is only one hundred and twenty. That's a big difference. And how long are you staying? Five days, from the third to the eighth of May. Then Prague is the better choice. But I really want to see the sea. Well, why not go to Lisbon in June instead? The flights are cheaper after the school holidays start. That's a good idea, but I can't take time off in June. Okay, then take the cheap flight to Prague, and visit the coast next autumn. You're right. I'll book it tonight.";
+
+const LONG_T2 =
+  "Good evening. Here are the main news stories. Heavy snow has closed several roads in the north of the country, and drivers are advised to stay at home unless their journey is essential. Around three thousand homes have no electricity, and engineers say it may take until tomorrow afternoon to repair the damage. In sport, the local football team won three–one last night, with two goals from their young striker, Daniel Ruiz. In business, a new shopping centre will open next month and will create about four hundred jobs. Finally, tomorrow's weather: more snow in the morning, turning to rain by the evening, with temperatures rising to five degrees. That's all from us. Good night.";
+
+const LONG_T3 =
+  "Welcome to Edinburgh, everyone. My name is Fiona, and I'll be your guide this morning. Our walk will take about two hours, and we'll finish at the castle at half past eleven. First, we'll visit the old town, where the streets are narrow and many buildings are more than five hundred years old. Please stay together and be careful, because the stones can be slippery when it rains. There will be a short break at ten o'clock in a small café, where you can try a traditional Scottish breakfast. Photos are allowed everywhere, except inside the cathedral. If you have any questions, just ask me at any time. Finally, remember that the last bus back to the hotel leaves at one o'clock, so don't be late. Shall we begin?";
+
 export const listening: Module = {
   id: "listening",
   title: "Listening",
   tagline: "Entrena el oído: números, conversaciones y avisos reales.",
-  level: "A1-B1",
+  level: "A1-B2",
   lessons: [
     {
       id: "numbers-times",
@@ -208,6 +217,201 @@ export const listening: Module = {
           options: ["It was disappointing", "It was exciting", "The ending was great", "The story was too fast"],
           answer: 0,
           explain: "Después de but critica la historia (too slow) y el final (disappointing): no le gustó.",
+        },
+      ],
+    },
+    {
+      id: "long-dialogue",
+      title: "Audio largo: planear un viaje",
+      summary: "Seguir una conversación de más de un minuto y quedarte con los datos clave.",
+      minutes: 8,
+      theory: {
+        paragraphs: [
+          HOW,
+          "En un audio largo no intentes entender cada palabra. Antes de escuchar, lee las preguntas y decide qué datos buscas (números, nombres, lugares). Escucha una vez para la idea general y otra para los detalles.",
+          "Fíjate en las palabras que marcan un cambio de idea: **but**, **however**, **instead**, **finally**. Avisan de que lo importante llega ahora, y a menudo cambian la respuesta.",
+        ],
+        examples: [
+          { en: "But I really want to see the sea.", es: "Pero de verdad quiero ver el mar." },
+          { en: "Finally, remember that the last bus leaves at one o'clock.", es: "Por último, recuerda que el último autobús sale a la una." },
+          { en: "Heavy snow has closed several roads.", es: "La fuerte nevada ha cortado varias carreteras." },
+        ],
+        tip: "Mientras escuchas, apunta solo números y nombres: ayudan más que frases enteras.",
+      },
+      exercises: [
+        {
+          id: "listening-long-dialogue-1",
+          type: "choice",
+          audio: LONG_T1,
+          prompt: "¿Entre qué dos ciudades duda Emma?",
+          options: ["Lisbon and Prague", "Rome and Prague", "Lisbon and Madrid", "Prague and Berlin"],
+          answer: 0,
+          explain: "Emma dice «I'm choosing between Lisbon and Prague».",
+        },
+        {
+          id: "listening-long-dialogue-2",
+          type: "choice",
+          audio: LONG_T1,
+          prompt: "¿Cuánto cuesta el vuelo de ida y vuelta a Lisboa?",
+          options: ["€250", "€120", "€150", "€520"],
+          answer: 0,
+          explain: "«About two hundred and fifty euros return»: 250 €. Los 120 € son los de Praga.",
+        },
+        {
+          id: "listening-long-dialogue-3",
+          type: "choice",
+          audio: LONG_T1,
+          prompt: "¿Cuántos días se queda de viaje?",
+          options: ["Five", "Three", "Eight", "Seven"],
+          answer: 0,
+          explain: "Dice «Five days, from the third to the eighth of May». El 8 es la fecha final, no la duración.",
+        },
+        {
+          id: "listening-long-dialogue-4",
+          type: "choice",
+          audio: LONG_T1,
+          prompt: "¿Por qué no puede ir a Lisboa en junio?",
+          options: ["She can't take time off in June", "The flights are too expensive", "The weather is bad", "She has an exam"],
+          answer: 0,
+          explain: "Responde «I can't take time off in June»: no puede coger vacaciones.",
+        },
+        {
+          id: "listening-long-dialogue-5",
+          type: "gap",
+          audio: LONG_T1,
+          prompt: "Al final, Emma reservará un vuelo a ____ (escribe la ciudad).",
+          answers: ["Prague"],
+          explain: "Decide el vuelo barato a Praga y dejar la costa para el otoño.",
+        },
+      ],
+    },
+    {
+      id: "news-report",
+      title: "Audio largo: un boletín de noticias",
+      summary: "Entender un boletín con varias noticias seguidas: tiempo, deporte y economía.",
+      minutes: 8,
+      theory: {
+        paragraphs: [
+          HOW,
+          "En un audio largo no intentes entender cada palabra. Antes de escuchar, lee las preguntas y decide qué datos buscas (números, nombres, lugares). Escucha una vez para la idea general y otra para los detalles.",
+          "Fíjate en las palabras que marcan un cambio de idea: **but**, **however**, **instead**, **finally**. Avisan de que lo importante llega ahora, y a menudo cambian la respuesta.",
+        ],
+        examples: [
+          { en: "But I really want to see the sea.", es: "Pero de verdad quiero ver el mar." },
+          { en: "Finally, remember that the last bus leaves at one o'clock.", es: "Por último, recuerda que el último autobús sale a la una." },
+          { en: "Heavy snow has closed several roads.", es: "La fuerte nevada ha cortado varias carreteras." },
+        ],
+        tip: "Mientras escuchas, apunta solo números y nombres: ayudan más que frases enteras.",
+      },
+      exercises: [
+        {
+          id: "listening-news-report-1",
+          type: "choice",
+          audio: LONG_T2,
+          prompt: "¿Qué se aconseja a los conductores?",
+          options: ["Stay at home unless the journey is essential", "Drive more slowly", "Use snow tyres", "Take the train"],
+          answer: 0,
+          explain: "Dice «drivers are advised to stay at home unless their journey is essential».",
+        },
+        {
+          id: "listening-news-report-2",
+          type: "choice",
+          audio: LONG_T2,
+          prompt: "¿Cuántas casas se han quedado sin electricidad?",
+          options: ["About 3,000", "About 400", "About 5,000", "About 300"],
+          answer: 0,
+          explain: "«Around three thousand homes have no electricity»: unas 3.000. Los 400 son los empleos del centro comercial.",
+        },
+        {
+          id: "listening-news-report-3",
+          type: "choice",
+          audio: LONG_T2,
+          prompt: "¿Cuál fue el resultado del partido de fútbol?",
+          options: ["3–1", "1–3", "3–0", "2–1"],
+          answer: 0,
+          explain: "El equipo local ganó «three–one»: 3-1.",
+        },
+        {
+          id: "listening-news-report-4",
+          type: "choice",
+          audio: LONG_T2,
+          prompt: "¿Cuántos empleos creará el nuevo centro comercial?",
+          options: ["About 400", "About 300", "About 4,000", "About 40"],
+          answer: 0,
+          explain: "«It will create about four hundred jobs»: unos 400 empleos.",
+        },
+        {
+          id: "listening-news-report-5",
+          type: "gap",
+          audio: LONG_T2,
+          prompt: "Mañana, la nieve se convertirá en ____ por la tarde.",
+          answers: ["rain"],
+          explain: "«More snow in the morning, turning to rain by the evening»: lluvia al final del día.",
+        },
+      ],
+    },
+    {
+      id: "guided-tour",
+      title: "Audio largo: una visita guiada",
+      summary: "Entender las indicaciones de una guía: horarios, normas y recomendaciones.",
+      minutes: 8,
+      theory: {
+        paragraphs: [
+          HOW,
+          "En un audio largo no intentes entender cada palabra. Antes de escuchar, lee las preguntas y decide qué datos buscas (números, nombres, lugares). Escucha una vez para la idea general y otra para los detalles.",
+          "Fíjate en las palabras que marcan un cambio de idea: **but**, **however**, **instead**, **finally**. Avisan de que lo importante llega ahora, y a menudo cambian la respuesta.",
+        ],
+        examples: [
+          { en: "But I really want to see the sea.", es: "Pero de verdad quiero ver el mar." },
+          { en: "Finally, remember that the last bus leaves at one o'clock.", es: "Por último, recuerda que el último autobús sale a la una." },
+          { en: "Heavy snow has closed several roads.", es: "La fuerte nevada ha cortado varias carreteras." },
+        ],
+        tip: "Mientras escuchas, apunta solo números y nombres: ayudan más que frases enteras.",
+      },
+      exercises: [
+        {
+          id: "listening-guided-tour-1",
+          type: "choice",
+          audio: LONG_T3,
+          prompt: "¿Cuánto durará la visita?",
+          options: ["About two hours", "About one hour", "About three hours", "All day"],
+          answer: 0,
+          explain: "«Our walk will take about two hours».",
+        },
+        {
+          id: "listening-guided-tour-2",
+          type: "choice",
+          audio: LONG_T3,
+          prompt: "¿A qué hora terminan en el castillo?",
+          options: ["11:30", "10:30", "12:30", "1:00"],
+          answer: 0,
+          explain: "«Half past eleven» son las 11:30. Las 10:00 es el descanso y la una es el último autobús.",
+        },
+        {
+          id: "listening-guided-tour-3",
+          type: "choice",
+          audio: LONG_T3,
+          prompt: "¿Por qué hay que tener cuidado en el casco antiguo?",
+          options: ["The stones can be slippery", "The traffic is dangerous", "It is very crowded", "The steps are broken"],
+          answer: 0,
+          explain: "Dice «the stones can be slippery when it rains»: las piedras resbalan con la lluvia.",
+        },
+        {
+          id: "listening-guided-tour-4",
+          type: "choice",
+          audio: LONG_T3,
+          prompt: "¿Dónde no se pueden hacer fotos?",
+          options: ["Inside the cathedral", "In the castle", "In the café", "In the old town"],
+          answer: 0,
+          explain: "«Photos are allowed everywhere, except inside the cathedral».",
+        },
+        {
+          id: "listening-guided-tour-5",
+          type: "gap",
+          audio: LONG_T3,
+          prompt: "El último autobús al hotel sale a la una: «at ____ o'clock» (escribe la hora).",
+          answers: ["one", "1"],
+          explain: "«The last bus back to the hotel leaves at one o'clock».",
         },
       ],
     },
