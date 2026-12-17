@@ -19,7 +19,7 @@ describe("progreso del estudiante demo", () => {
     const nuria = await quickLogin("student");
     const stats = computeStats(getRuns(nuria, nuria.id));
     expect(stats.completedLessons).toBe(5);
-    expect(stats.percent).toBe(14);
+    expect(stats.percent).toBe(11);
     expect(stats.streak).toBe(4);
     expect(stats.avgScore).not.toBeNull();
     expect(stats.next).toMatchObject({ reason: "continue" });

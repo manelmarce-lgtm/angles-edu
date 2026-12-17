@@ -6,10 +6,10 @@ import type { Exercise } from "./types";
 const exercises = ALL_LESSONS.flatMap((r) => r.lesson.exercises);
 
 describe("temario", () => {
-  it("tiene 12 módulos, 36 lecciones y 180 ejercicios", () => {
+  it("tiene 12 módulos, 44 lecciones y 220 ejercicios", () => {
     expect(MODULES).toHaveLength(12);
-    expect(TOTAL_LESSONS).toBe(36);
-    expect(exercises).toHaveLength(180);
+    expect(TOTAL_LESSONS).toBe(44);
+    expect(exercises).toHaveLength(220);
   });
 
   it("todas las lecciones tienen 5 ejercicios y teoría", () => {
